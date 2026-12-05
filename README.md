@@ -1,0 +1,1 @@
+This project was planned and developed in collaboration with Google Gemini as an AI programming assistant (and in this project it has been expanded into a Progressive Web App (PWA) and adapted for the iPad/Iphone).
