@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Clavis Explorer</title>
+    <meta name="theme-color" content="#333333">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Clavis Explorer">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=2">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #1e1e1e;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        h1 {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        h2 {
+            border-left: 4px solid #007bff;
+            padding-left: 10px;
+            margin-top: 30px;
+        }
+
+        a {
+            color: #66b2ff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        ul {
+            padding-left: 22px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Privacy Policy</h1>
+        <p>This Privacy Policy informs you about the type, scope, and purpose of processing personal data when using the
+            application <strong>Clavis Explorer (Clavis Explorer RE)</strong> (hereinafter referred to as "app").</p>
+
+        <h2>1. General Information</h2>
+        <p><strong>Clavis Explorer</strong> operates as a local web application / startpage directly within your web
+            browser. All primary functions for managing your tabs, bookmarks, notes, tasks, and media run entirely
+            locally on your device. There is no central application server operated by the developer to which your usage
+            data is transmitted.</p>
+
+        <h2>2. Local Processing of Media and User Data</h2>
+        <p>Several widgets in the app allow you to integrate your own local files and content:</p>
+        <ul>
+            <li><strong>Browser Slideshow Widget &amp; Picture Frame Widget:</strong> The app uses your web browser's
+                <em>File System Access API</em> or local file picker so you can manually choose which local image
+                folders or image files to display. None of your image files, file names, or path information are
+                transferred to any external server.</li>
+            <li><strong>Audio Player Widget &amp; TV/Video Player Widget (Local Media):</strong> Selected local audio
+                files, music folders, ID3 tags, cover artwork, and local video files (<code>.mp4</code>,
+                <code>.webm</code>, <code>.mkv</code>, <code>.mov</code>) are read, played, and cached exclusively
+                locally within your browser's local database (<em>IndexedDB</em>).</li>
+            <li><strong>Notes, To-Do, Calendar, Timer/Stopwatch, Calculator, Bookmark Finder &amp; Ask the Dice Widgets:</strong>
+                All formatted notes, tasks, calendar appointments, timers/stopwatches (including local audio and browser
+                notifications), calculations, bookmark searches, and dice modes are processed exclusively locally in
+                your browser.</li>
+            <li><strong>No Upload:</strong> At no time are your local images, audio or video files, notes, appointments,
+                tasks, or bookmarks uploaded to the developer or any third party.</li>
+        </ul>
+
+        <h2>3. Use of Third-Party Interfaces (APIs) &amp; External Services</h2>
+        <p>Clavis Explorer provides optional features and widgets that connect to external internet services when
+            actively used:</p>
+        <ul>
+            <li><strong>Weather Display (OpenWeatherMap):</strong> If you enter your own API key in the main menu and
+                grant browser location access (<em>Geolocation API</em>), the app retrieves current weather data from
+                <em>OpenWeatherMap</em>. For this purpose, your geographic coordinates (latitude and longitude) and your
+                API key are sent directly to OpenWeatherMap's servers. See OpenWeatherMap's privacy policy at
+                <a href="https://openweathermap.org/privacy-policy" target="_blank" rel="noopener noreferrer">openweathermap.org/privacy-policy</a>.</li>
+            <li><strong>AI Assistant Widget (Google Gemini API):</strong> If you use the AI Assistant widget and provide
+                a Google AI API key in the main menu, your chat prompts (including the widget's conversation history)
+                and your API key are sent directly to the <em>Google Generative Language API</em> to generate a
+                response. See Google's privacy policy at
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.</li>
+            <li><strong>Translator Widget (Translation &amp; Text-to-Speech):</strong> When translating text or using
+                the read-aloud feature (<code>🔊</code>), the entered text is transmitted to the public endpoints of
+                <em>Google Translate</em> (<code>translate.googleapis.com</code>) or, as a fallback, the <em>MyMemory
+                Translation API</em> (<code>api.mymemory.translated.net</code>).</li>
+            <li><strong>TV/Video Player Widget (Live TV Streams &amp; HLS):</strong> When playing a public or custom
+                Live TV channel, your browser connects directly to the respective broadcaster's HLS stream URL
+                (<code>.m3u8</code>). For HLS playback support in browsers, the open-source library <em>hls.js</em> is
+                loaded via the <em>jsDelivr</em> CDN (<code>cdn.jsdelivr.net</code>).</li>
+            <li><strong>Radio Widget (Web Radio Streams):</strong> When playing a radio station, your browser connects
+                directly to the station's stream URL. To detect stream bitrates, the public database at
+                <em>radio-browser.info</em> may be queried. The optional recording feature saves audio recordings
+                exclusively locally to your hard drive.</li>
+            <li><strong>RSS News Ticker, RSS Feed Widget &amp; Quote of the Day Widget:</strong> To load your configured
+                RSS/Atom news URLs and the daily quote from <em>zenquotes.io</em> despite browser CORS restrictions,
+                the app uses public conversion/proxy services (e.g., <em>rss2json.com</em>, <em>allorigins.win</em>,
+                <em>codetabs.com</em>, or <em>cors.lol</em>). The RSS news ticker can be hidden at any time in the main
+                menu under "Appearance".</li>
+            <li><strong>Wikipedia Widget ("Random Article"):</strong> This widget fetches article summaries and
+                thumbnails directly from the public REST API of English Wikipedia (<em>en.wikipedia.org / Wikimedia
+                Foundation</em>).</li>
+            <li><strong>Search Bar &amp; Bookmark Favicons:</strong> To display small website icons (favicons) for
+                bookmarks and search engines, Google's favicon service (<code>www.google.com/s2/favicons</code>) is
+                requested using the respective domain name. When performing a web search, you are redirected directly to
+                your selected search engine.</li>
+        </ul>
+
+        <h2>4. Local Storage of Settings &amp; Default Layout</h2>
+        <p>All settings and content of Clavis Explorer (tabs, column layouts, bookmarks, colors, background image,
+            notes, to-do items, calendar appointments, timers/stopwatches, calculator memory, custom radio and TV
+            channels, RSS feeds, read/hidden headlines, and your optional API keys for OpenWeatherMap and Google AI) are
+            stored locally on your device using the <em>Web Storage API (localStorage)</em> and <em>IndexedDB</em> (for
+            directory permissions, slideshow favorites, and local audio/video files). On your very first visit, a
+            pre-configured default layout (<code>Standard.json</code>) may be loaded into your local browser storage,
+            which you can freely customize or clear completely via "Reset All Settings". All your changes remain
+            entirely on your device. Using the "Export Data" function, you can create a local backup file
+            (<code>.json</code>) at any time.</p>
+
+        <h2>5. Your Rights &amp; Data Deletion</h2>
+        <p>Because the developer does not collect, store, or process any personal data on external servers, no user data
+            is held by the developer. You have full control over your local data at all times and can permanently delete
+            all stored content and settings using the <strong>"Reset All Settings"</strong> button in the main menu or
+            via your web browser's "Clear browsing/site data" function.</p>
+
+        <h2>6. Contact</h2>
+        <p>If you have any questions about this Privacy Policy, please contact the publisher of the app
+            (<a href="mailto:bennyclavis@gmail.com">bennyclavis@gmail.com</a>).</p>
+
+        <footer>
+            Last updated: November 2026<br>
+            Created for the application "Clavis Explorer (Clavis Explorer RE)"
+        </footer>
+    </div>
+</body>
+
+</html>

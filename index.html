@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Clavis Explorer</title>
+    <meta name="theme-color" content="#333333">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Clavis Explorer">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Fixed header outside .background container so scrolling content stays independent -->
+    <header>
+        <!-- Weather Widget -->
+        <div id="weather-container">
+            <img id="weather-icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Weather icon">
+            <div id="weather-details">
+                <span id="weather-temp">--°F</span>
+                <span id="weather-humidity">Humidity: --%</span>
+                <span id="weather-wind">Wind: -- mph</span>
+            </div>
+        </div>
+
+        <div class="header-right-controls">
+            <!-- Visual indicator for save status -->
+            <div id="save-status-indicator" title="Status"></div>
+            <div id="main-menu-container">
+                <button id="main-menu-btn">Menu Options</button>
+                <div id="main-menu-panel" class="menu-dropdown">
+                    <h4>General</h4>
+                    <button data-action="add-tab-global">Add New Tab</button>
+                    <button id="pwa-install-btn" data-action="install-pwa" class="menu-button-install" hidden>Install App</button>
+
+                    <hr class="menu-separator">
+
+                    <h4>Data Management</h4>
+                    <button data-action="export-data">Export Data</button>
+                    <label class="menu-button-label" for="import-data-input">Import Data</label>
+                    <input type="file" id="import-data-input" accept="application/json">
+                    <div class="menu-info-item">
+                        <span>Used Storage:</span>
+                        <span id="storage-usage-display">-- KB</span>
+                    </div>
+                    <button data-action="reset-all-settings" class="menu-button-danger">Reset All Settings</button>
+
+                    <hr class="menu-separator">
+
+                    <h4>Appearance</h4>
+                    <label class="menu-button-label" for="bg-image-input">Change Background Image</label>
+                    <input type="file" id="bg-image-input" accept="image/*">
+                    <button data-action="remove-bg-image">Remove Background Image</button>
+                    <div class="menu-color-picker">
+                        <label for="bg-color-input">Background Color:</label>
+                        <input type="color" id="bg-color-input" value="#333333">
+                    </div>
+                    <div class="menu-toggle-item">
+                        <label for="rss-ticker-visible-toggle">Show RSS Ticker:</label>
+                        <label class="menu-switch" title="Show or hide the RSS news ticker at the bottom of the screen">
+                            <input type="checkbox" id="rss-ticker-visible-toggle" checked>
+                            <span class="menu-switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <hr class="menu-separator">
+
+                    <h4>AI Assistant</h4>
+                    <div class="menu-text-input-group">
+                        <label for="ai-api-key-input">Google AI API Key:</label>
+                        <input type="password" id="ai-api-key-input" placeholder="Paste key here">
+                        <small>Get your free key at <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>.</small>
+                    </div>
+
+                    <hr class="menu-separator">
+
+                    <h4>Weather Display</h4>
+                    <div class="menu-text-input-group">
+                        <label for="weather-api-key-input">OpenWeatherMap API Key:</label>
+                        <input type="password" id="weather-api-key-input" placeholder="Paste key here">
+                        <small>Get your free key at <a href="https://openweathermap.org/api" target="_blank" rel="noopener noreferrer">openweathermap.org</a>.</small>
+                    </div>
+
+                    <hr class="menu-separator">
+
+                    <div class="menu-version-footer">
+                        <span>Clavis Explorer RE v1.0</span>
+                        <span class="menu-footer-divider">·</span>
+                        <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="menu-privacy-link">Privacy Policy</a>
+                    </div>
+                </div>
+                <a href="https://ko-fi.com/bennyclavis27838" target="_blank" rel="noopener noreferrer" id="kofi-link" title="Support me on Ko-fi ❤️">
+                    <svg class="kofi-cup-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <!-- Steam above cup -->
+                        <path class="kofi-steam" d="M8.5 4.5c0-1 .8-1.5.8-2.5M12.5 4.5c0-1 .8-1.5.8-2.5" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.4" stroke-linecap="round"/>
+                        <!-- Right handle -->
+                        <path d="M17 8.5h1.8a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Cup body -->
+                        <path d="M4.5 6.5h13v6.5a6.5 6.5 0 0 1-13 0V6.5z" fill="#ffffff" stroke="#222222" stroke-width="1.2" stroke-linejoin="round"/>
+                        <!-- Saucer -->
+                        <path d="M3 20.5h16" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- Heart on cup -->
+                        <path class="kofi-heart" d="M11 15.6s-3.8-2.3-3.8-4.5c0-1.25.95-2.2 2.15-2.2.72 0 1.32.38 1.65.92.33-.54.93-.92 1.65-.92 1.2 0 2.15.95 2.15 2.2 0 2.2-3.8 4.5-3.8 4.5z" fill="#ff4d6d"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+        <h1>Clavis Explorer</h1>
+        <div id="clock-container">
+            <span id="time-display"></span>
+            <span class="clock-separator">-</span>
+            <span id="date-display"></span>
+        </div>
+        <form id="search-form">
+            <div class="search-bar-container">
+                <div class="search-engine-controls">
+                    <button type="button" id="search-engine-menu-btn" title="Select search engine" aria-label="Select search engine">▼</button>
+                    <div id="search-engine-icon-box" title="Selected search engine: Google Search">
+                        <img id="search-engine-icon" src="https://www.google.com/s2/favicons?domain=https://www.google.com&sz=32" alt="Search engine">
+                    </div>
+                    <div id="search-engine-popup" class="search-engine-popup">
+                        <div class="search-engine-popup-header">Select search engine</div>
+                        <ul id="search-engine-list"></ul>
+                        <div class="search-engine-custom-box">
+                            <div class="search-engine-custom-label">Add custom search engine:</div>
+                            <input type="text" id="custom-se-name" placeholder="Name (e.g., Wikipedia)">
+                            <div class="search-engine-custom-url-row">
+                                <input type="text" id="custom-se-url" placeholder="Search URL (e.g., https://.../?q=)">
+                                <button type="button" id="custom-se-add-btn">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input type="text" id="search-input" placeholder="Search or enter a URL...">
+            </div>
+        </form>
+        <div class="tabs-container">
+            <ul id="tabs">
+                <!-- Tabs are loaded or created by JavaScript -->
+            </ul>
+        </div>
+    </header>
+    <div class="background">
+        <div id="content">
+            <!-- Widgets are loaded here by JavaScript -->
+        </div>
+    </div>
+
+    <!-- PWA Update Banner (hidden by default) -->
+    <div id="pwa-update-banner" class="pwa-update-banner" role="status" aria-live="polite" hidden>
+        <span class="pwa-update-text">A new version of Clavis Explorer is available.</span>
+        <div class="pwa-update-actions">
+            <button type="button" id="pwa-update-reload-btn" class="pwa-update-btn">Update now</button>
+            <button type="button" id="pwa-update-dismiss-btn" class="pwa-update-dismiss" title="Close" aria-label="Close">×</button>
+        </div>
+    </div>
+
+    <!-- RSS Ticker at the bottom of the screen -->
+    <div id="rss-ticker-container">
+        <div id="rss-ticker-content">Loading news...</div>
+        <div id="rss-settings-panel">
+            <h4>RSS Feed Settings</h4>
+            <input type="url" id="rss-url-input" placeholder="Paste RSS feed URL here...">
+            <button id="rss-add-btn">Add</button>
+            <ul id="rss-feed-list"></ul>
+        </div>
+        <button id="rss-settings-btn">⚙️</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

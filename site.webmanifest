@@ -1,0 +1,25 @@
+{
+  "name": "Clavis Explorer",
+  "short_name": "Clavis Explorer",
+  "description": "Your personal local startpage with tabs, bookmarks, widgets, media players, and RSS news ticker.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#333333",
+  "background_color": "#333333",
+  "icons": [
+    {
+      "src": "./android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
