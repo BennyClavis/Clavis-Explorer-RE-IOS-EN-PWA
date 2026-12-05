@@ -20,12 +20,14 @@
     --menu-bg-color: rgb(241, 241, 241); /* Vollständig deckendes Weiß für bessere Lesbarkeit */
     --menu-item-hover-bg-color: #ddd;
     --header-top-offset: calc(env(safe-area-inset-top, 0px) + 0.45rem);
+    --alarm-banner-top-offset: calc(env(safe-area-inset-top, 0px) + 16px);
 }
 
 @media (display-mode: standalone) {
     @supports (-webkit-touch-callout: none) {
         :root {
-            --header-top-offset: max(calc(env(safe-area-inset-top, 0px) + 0.85rem), 50px);
+            --header-top-offset: max(calc(env(safe-area-inset-top, 0px) + 1.25rem), 58px);
+            --alarm-banner-top-offset: max(calc(env(safe-area-inset-top, 0px) + 2rem), 68px);
         }
     }
 }
@@ -3016,10 +3018,10 @@ button[hidden],
 /* Großansicht-Modus (Aufklappen über das gesamte Clavis-Explorer-Fenster ohne Unterbrechung) */
 .widget[data-widget-type="browser-slideshow"].browser-slideshow-expanded {
     position: fixed !important;
-    top: 18px !important;
+    top: max(18px, var(--header-top-offset)) !important;
     left: 18px !important;
     width: calc(100vw - 36px) !important;
-    height: calc(100vh - 76px) !important;
+    height: calc(100vh - max(18px, var(--header-top-offset)) - 58px) !important;
     z-index: 3000 !important;
     resize: none !important;
     box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.75), 0 16px 48px rgba(0, 0, 0, 0.85) !important;
@@ -5178,7 +5180,7 @@ button[hidden],
    ========================================================================== */
 #ts-alarm-banner-container {
     position: fixed;
-    top: 16px;
+    top: var(--alarm-banner-top-offset);
     left: 50%;
     transform: translateX(-50%);
     z-index: 99999;
@@ -5245,11 +5247,12 @@ button[hidden],
 .ts-alarm-banner-sound-btn {
     border: none;
     border-radius: 6px;
-    padding: 0.34rem 0.65rem;
-    font-size: 0.78rem;
+    padding: 0.38rem 0.7rem;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
     color: #ffffff;
+    touch-action: manipulation;
     transition: filter 0.15s ease, transform 0.1s ease;
 }
 
@@ -5269,8 +5272,8 @@ button[hidden],
 }
 
 .ts-alarm-banner-jump-btn {
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.42);
 }
 
 .ts-alarm-banner-dismiss-btn:hover,
@@ -6327,7 +6330,7 @@ body.vp-fullscreen-active .rss-manager-overlay {
     resize: none !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
-    padding: max(0.5rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) max(0.55rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left)) !important;
+    padding: max(0.45rem, var(--header-top-offset)) max(0.6rem, env(safe-area-inset-right)) max(0.55rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left)) !important;
 }
 
 .widget[data-widget-type="video-player"].vp-css-fullscreen > .widget-header,
