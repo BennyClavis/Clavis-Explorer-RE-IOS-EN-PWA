@@ -93,6 +93,8 @@
                     <div class="menu-version-footer">
                         <span>Clavis Explorer RE v1.0</span>
                         <span class="menu-footer-divider">·</span>
+                        <a href="update-news.html" id="menu-update-news-link" class="menu-privacy-link menu-update-news-link">Update News<span id="menu-update-news-badge" class="update-news-badge" hidden>NEW</span></a>
+                        <span class="menu-footer-divider">·</span>
                         <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="menu-privacy-link">Privacy Policy</a>
                     </div>
                 </div>
@@ -162,6 +164,30 @@
         </div>
     </div>
 
+    <!-- Update News Banner (hidden by default) -->
+    <div id="update-news-banner" class="pwa-update-banner update-news-banner" role="status" aria-live="polite" hidden>
+        <span id="update-news-banner-text" class="pwa-update-text">New Update News available.</span>
+        <div class="pwa-update-actions">
+            <button type="button" id="update-news-banner-open-btn" class="pwa-update-btn update-news-open-btn">Read more</button>
+            <button type="button" id="update-news-banner-dismiss-btn" class="pwa-update-dismiss" title="Close" aria-label="Close">×</button>
+        </div>
+    </div>
+
+    <!-- Update News Modal (hidden by default) -->
+    <div id="update-news-modal" class="update-news-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="update-news-modal-title" hidden>
+        <div class="update-news-modal-box">
+            <div class="update-news-modal-header">
+                <h3 id="update-news-modal-title">Update News</h3>
+                <button type="button" id="update-news-modal-close-btn" class="update-news-modal-close" title="Close" aria-label="Close">×</button>
+            </div>
+            <div id="update-news-modal-body" class="update-news-modal-body"></div>
+            <div class="update-news-modal-footer">
+                <a href="update-news.html" target="_blank" rel="noopener noreferrer" class="update-news-fullpage-link">Open full page ↗</a>
+                <button type="button" id="update-news-modal-ok-btn" class="update-news-modal-ok-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- RSS Ticker at the bottom of the screen -->
     <div id="rss-ticker-container">
         <div id="rss-ticker-content">Loading news...</div>
@@ -175,6 +201,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+    <script src="update-news.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
