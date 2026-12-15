@@ -1,5 +1,5 @@
 // Service Worker for Clavis Explorer (EN) PWA
-const CACHE_NAME = 'clavis-explorer-en-v5';
+const CACHE_NAME = 'clavis-explorer-en-v6';
 
 // Core app files (cached with Network-First strategy so updates are picked up quickly)
 const CORE_ASSETS = [
@@ -59,6 +59,62 @@ self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
     }
+});
+
+self.addEventListener('notificationclick', (event) => {
+    const notification = event.notification;
+    const tag = (notification && notification.tag) ? notification.tag : '';
+    const data = (notification && notification.data) ? notification.data : {};
+
+    if (notification && typeof notification.close === 'function') {
+        notification.close();
+    }
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
+            const scopeUrl = (self.registration && self.registration.scope) ? self.registration.scope : `${self.location.origin}/`;
+            const matchingClients = clientList.filter((client) => {
+                try {
+                    return client.url && (
+                        client.url.startsWith(scopeUrl) ||
+                        new URL(client.url).origin === self.location.origin
+                    );
+                } catch (e) {
+                    return false;
+                }
+            });
+
+            // Notify all matching Clavis Explorer windows so alarm audio and banner stop
+            matchingClients.forEach((client) => {
+                try {
+                    client.postMessage({
+                        type: 'ALARM_NOTIFICATION_CLICK',
+                        tag,
+                        data
+                    });
+                } catch (e) {}
+            });
+
+            if (matchingClients.length > 0) {
+                const preferredClient =
+                    matchingClients.find((c) => c.focused) ||
+                    matchingClients.find((c) => c.visibilityState === 'visible') ||
+                    matchingClients[0];
+                if (preferredClient && typeof preferredClient.focus === 'function') {
+                    try {
+                        await preferredClient.focus();
+                    } catch (e) {}
+                }
+                return;
+            }
+
+            if (self.clients && typeof self.clients.openWindow === 'function') {
+                try {
+                    await self.clients.openWindow('./');
+                } catch (e) {}
+            }
+        })
+    );
 });
 
 async function networkFirst(request) {
