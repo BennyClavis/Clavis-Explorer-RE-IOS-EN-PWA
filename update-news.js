@@ -19,12 +19,24 @@
  *        ]
  *    },
  *
- * 3. IMPORTANT: Also bump CACHE_NAME in sw.js (e.g., 'clavis-explorer-en-v8' -> 'v9')
+ * 3. IMPORTANT: Also bump CACHE_NAME in sw.js (e.g., 'clavis-explorer-en-v9' -> 'v10')
  *    so installed PWAs immediately pick up the updated changelog and app files.
  * ============================================================================
  */
 
 window.CLAVIS_UPDATE_NEWS = [
+    {
+        id: '2026-12-17-youtube-rss-widget',
+        date: '2026-12-17',
+        version: 'v1.0.5',
+        title: 'New YouTube RSS Feed Widget with Built-In Player',
+        items: [
+            'Added a new standalone YouTube RSS Feed Widget (available via the Tab menu → "Widget Templates"), keeping the existing RSS Feed Widget untouched.',
+            'Automatic RSS feed detection for YouTube channels (@handle, /channel/, /user/, /c/, video links, or UC ID) and playlists (playlist links or PL ID) right inside the Channel & Playlist Manager — including drag-and-drop reordering and A–Z sorting.',
+            'Built-in Inoreader-style YouTube player directly inside the widget plus a toggleable Expanded View (split-view with player, video description, and video list) with channel/playlist filtering, sorting options, Shorts filter, and iOS/iPadOS inline playback & safe-area support.',
+            'Familiar read/unread controls: videos can be struck through (automatically when played or manually via checkmark), hidden using the trash can button, and restored as unread at any time.'
+        ]
+    },
     {
         id: '2026-12-15-simultaneous-alarms',
         date: '2026-12-15',
