@@ -143,6 +143,14 @@
                 the app uses public conversion/proxy services (e.g., <em>rss2json.com</em>, <em>allorigins.win</em>,
                 <em>codetabs.com</em>, or <em>cors.lol</em>). The RSS news ticker can be hidden at any time in the main
                 menu under "Appearance".</li>
+            <li><strong>YouTube RSS Feed Widget &amp; YouTube Channel ID Finder:</strong> When you enter a YouTube
+                channel URL, <code>@handle</code>, or video link, the URL is sent through a developer-hosted
+                <em>Cloudflare Worker</em> (<code>clavis-yt-resolver.bennyclavis.workers.dev</code>) to the official
+                <em>YouTube Data API v3</em> (Google) to resolve the corresponding YouTube channel ID
+                (<code>UC…</code>). No user accounts or personal profiles are stored; resolved channel IDs may be
+                temporarily cached to avoid duplicate API requests. See the privacy policies of
+                <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a>
+                and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a>.</li>
             <li><strong>Wikipedia Widget ("Random Article"):</strong> This widget fetches article summaries and
                 thumbnails directly from the public REST API of English Wikipedia (<em>en.wikipedia.org / Wikimedia
                 Foundation</em>).</li>
