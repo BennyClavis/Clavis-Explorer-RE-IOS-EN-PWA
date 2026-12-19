@@ -26,6 +26,17 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-19-youtube-player-mode-toggle',
+        date: '2026-12-19',
+        version: 'v1.0.7',
+        title: 'YouTube RSS Feed Widget: Privacy Mode & YouTube Account / Premium Toggle',
+        items: [
+            'Added a new toggle button ("🔒 Privacy" ↔ "▶ YT Account") right next to the Shorts filter in the YouTube RSS Feed Widget, synced with the Expanded / Theater view.',
+            'In the default "🔒 Privacy" mode, the player continues loading in Privacy-Enhanced Mode via youtube-nocookie.com without setting tracking cookies beforehand.',
+            'In "▶ YT Account" mode, the player switches to the standard YouTube embed (youtube.com) so your browser YouTube login and YouTube Premium subscription are recognized — ideal for watching videos ad-free with YouTube Premium. The setting is saved per widget and automatically resumes playback at your current video position when switching.'
+        ]
+    },
+    {
         id: '2026-12-18-youtube-shuffle-autoplay-channel-id',
         date: '2026-12-18',
         version: 'v1.0.6',

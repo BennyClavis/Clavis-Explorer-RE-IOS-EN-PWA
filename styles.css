@@ -7485,6 +7485,23 @@ body.vp-fullscreen-active .rss-manager-overlay {
     transform: scale(0.93);
 }
 
+.yt-rss-shorts-toggle-btn,
+.yt-rss-embed-mode-btn {
+    white-space: nowrap;
+}
+
+.yt-rss-embed-mode-btn:hover {
+    background: rgba(46, 204, 113, 0.22);
+    border-color: rgba(46, 204, 113, 0.6);
+}
+
+.yt-rss-embed-mode-btn.active {
+    background: rgba(46, 204, 113, 0.32);
+    border-color: rgba(46, 204, 113, 0.85);
+    color: #ffffff;
+    font-weight: 700;
+}
+
 /* Inline YouTube Player inside the widget */
 .yt-rss-player-panel {
     display: none;
