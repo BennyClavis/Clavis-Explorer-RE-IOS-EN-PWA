@@ -1,5 +1,5 @@
 // Service Worker for Clavis Explorer (EN) PWA
-const CACHE_NAME = 'clavis-explorer-en-v12';
+const CACHE_NAME = 'clavis-explorer-en-v13';
 
 // Core app files (cached with Network-First strategy so updates are picked up quickly)
 const CORE_ASSETS = [
@@ -15,7 +15,6 @@ const CORE_ASSETS = [
 
 // Static media, icons, audio, and default layout (cached with Cache-First strategy)
 const STATIC_ASSETS = [
-    './background.jpg',
     './Standard.json',
     './Alarmton1.mp3',
     './Alarmton2.mp3',

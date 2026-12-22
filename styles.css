@@ -47,7 +47,8 @@ body {
     margin: 0;
     font-family: var(--font-stack);
     /* KORREKTUR: Hintergrundstile zum body verschoben, damit der Header transparent darüber liegen kann. */
-    background-image: url('background.jpg');
+    background-color: #070708;
+    background-image: none;
     background-size: cover;
     background-position: center;
     background-attachment: fixed; /* NEU: Verhindert das "Zoomen" des Hintergrunds beim Scrollen */
