@@ -5792,24 +5792,41 @@ button[hidden],
 .vp-playlist-toolbar {
     display: flex;
     align-items: center;
-    gap: 0.28rem;
-    padding: 0.32rem 0.4rem;
+    gap: 0.2rem;
+    padding: 0.28rem 0.28rem;
     background: rgba(255, 255, 255, 0.06);
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .vp-pl-btn {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
     background: rgba(77, 163, 255, 0.2);
     color: #ffffff;
     border: 1px solid rgba(77, 163, 255, 0.45);
     border-radius: 4px;
-    padding: 0.22rem 0.3rem;
-    font-size: 0.72rem;
+    padding: 0.22rem 0.18rem;
+    font-family: inherit;
+    font-size: 0.66rem;
+    line-height: 1.25;
     font-weight: 700;
+    letter-spacing: -0.015em;
     cursor: pointer;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -7501,6 +7518,35 @@ body.vp-fullscreen-active .rss-manager-overlay {
     border-color: rgba(46, 204, 113, 0.85);
     color: #ffffff;
     font-weight: 700;
+}
+
+.yt-rss-embed-mode-btn.mode-external {
+    background: rgba(255, 59, 48, 0.34);
+    border-color: rgba(255, 69, 58, 0.88);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.yt-rss-embed-mode-btn.mode-external:hover {
+    background: rgba(255, 59, 48, 0.48);
+    border-color: #ff6961;
+}
+
+.yt-rss-theater-open-app-btn {
+    margin-top: 0.55rem;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: rgba(255, 59, 48, 0.36);
+    border-color: rgba(255, 69, 58, 0.85);
+    color: #ffffff;
+}
+
+.yt-rss-theater-open-app-btn:hover {
+    background: rgba(255, 59, 48, 0.52);
+    border-color: #ff6961;
+    text-decoration: none;
 }
 
 /* Inline YouTube Player inside the widget */

@@ -26,6 +26,18 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-23-ios-yt-app-mode-and-tv-toolbar-fix',
+        date: '2026-12-23',
+        version: 'v1.0.8',
+        title: 'iOS/iPadOS Optimizations: New "📱 YT App" Mode for YouTube Premium & TV Widget Toolbar Fix',
+        items: [
+            'Added a third player mode ("📱 YT App") to the YouTube RSS Feed Widget (the toggle now cycles through three modes: "🔒 Privacy" ↔ "▶ YT Account" ↔ "📱 YT App", synced with the Expanded / Theater view and saved per widget).',
+            'Background for iOS/iPadOS users: Due to Apple WebKit privacy and security restrictions (blocking third-party cookies in embedded iframes and isolated storage for Home Screen PWAs), an embedded YouTube player on iOS/iPadOS cannot technically detect an active YouTube Premium subscription reliably — unlike on PC or Android.',
+            'With the new "📱 YT App" mode, tapping any video opens it directly in the native YouTube app (or on YouTube in the browser) so videos play reliably ad-free with your YouTube Premium subscription on iPhone and iPad — including Picture-in-Picture and background playback — while Clavis Explorer continues to automatically mark the video as read.',
+            'TV/Video Player Widget: Fixed a display issue in the top button bar on iOS/iPadOS — the four buttons (+ Files, + Folder, 🎬 Videos, 📺 TV Channels) now scale cleanly to the widget width so "📺 TV Channels" is no longer cut off on the right.'
+        ]
+    },
+    {
         id: '2026-12-19-youtube-player-mode-toggle',
         date: '2026-12-19',
         version: 'v1.0.7',
