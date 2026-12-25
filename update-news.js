@@ -26,6 +26,21 @@
 
 window.CLAVIS_UPDATE_NEWS = [
     {
+        id: '2026-12-25-yt-vmusic-flow-widget',
+        date: '2026-12-25',
+        version: 'v1.0.9',
+        title: 'New YT-VMusic Flow Widget (YouTube-Video Music Flow Player) & Uninterrupted Playback',
+        items: [
+            'Added the new standalone "YT-VMusic Flow" music player widget (available via Tab menu → "Widget Templates") for endless music flows powered by the official YouTube Data API v3 and the official 16:9 YouTube IFrame Player (with iOS inline playback).',
+            'Added a dedicated input field for your own free YouTube Data API v3 key directly in the main menu under "Menu Options" (including local storage, JSON backup export/import, and a smart 24-hour search cache to conserve daily API quota).',
+            'Added a compact 3-way player mode toggle right in the widget header ("🔒 Privacy" via youtube-nocookie.com → "▶ YT Account" via youtube.com → "📱 YT App" to send the entire loaded Flow queue of up to 50 tracks directly to the YouTube app for background playback & YouTube Premium), alongside full transport, seekbar, and volume controls (including mouse wheel support).',
+            'iOS/iPadOS Note (YT-App Mode): Because Safari and iOS PWAs block third-party cookies in embedded web players for privacy reasons (ITP), an active YouTube Premium subscription cannot be detected in \'YT Account\' mode on iOS. Using the new \'YT-App\' mode, you can open your entire loaded Flow queue (up to 50 tracks) directly in the native YouTube app for ad-free YouTube Premium playback, including background audio.',
+            'Uninterrupted playback during layout changes: active YouTube widgets (YT-VMusic Flow & YouTube RSS Feed) now keep playing seamlessly—or resume at the exact saved timestamp on Safari/iOS—when maximizing/resizing the window, rotating the device, or rearranging widgets via drag & drop (including iOS/iPadOS touch drag).',
+            'Collapsible Flow menus (compactly collapsed by default) for all 15 Moods & Occasions and all 26 Genres with multi-selection, diverse multi-genre & mood mixing (round-robin across multiple combinations), complexity buttons (1–5) next to all three shuffle buttons (🔀), and a clickable status indicator (Green/Amber/Red) to actively load and reshuffle.',
+            'Built-in Flow extras: Discovery Mix slider (❤️ Favorites ↔ ✨ 100% New), track length filter (≤10m / ≤6m / All) to block hour-long mixes & Shorts with artist interleaving, optional AI music filter (AI / AI✕), local ❤️ Favorites list, 🚫 local blocklist for individual tracks or entire channels, and automatic skipping of non-embeddable videos.'
+        ]
+    },
+    {
         id: '2026-12-23-ios-yt-app-mode-and-tv-toolbar-fix',
         date: '2026-12-23',
         version: 'v1.0.8',

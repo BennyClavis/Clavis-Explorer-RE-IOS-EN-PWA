@@ -1236,21 +1236,26 @@ button[hidden],
     background-color: #ffdddd;
 }
 
-/* NEU: Submenü für Widget-Vorlagen (2-spaltig für optimale Übersicht) */
+/* NEU: Submenü für Widget-Vorlagen (2-spaltig für optimale Übersicht, viewport-sicher für iOS/iPadOS) */
 .menu-dropdown .submenu {
     display: none;
     position: absolute;
-    left: 100%; /* Positioniert das Submenü rechts vom Elternelement */
+    left: 100%; /* Positioniert das Submenü standardmäßig rechts vom Elternelement */
     top: -5px; /* Leichte Anpassung nach oben */
     background-color: var(--menu-bg-color);
-    min-width: 24rem;
+    min-width: min(24rem, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
     width: max-content;
+    box-sizing: border-box;
     box-shadow: 0 0.625rem 1.25rem 0 rgba(0,0,0,0.25);
     z-index: 210; /* Muss über dem Hauptmenü liegen */
     list-style: none;
     padding: 0.25rem;
     margin: 0;
     border-radius: var(--border-radius-sm);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
 }
 
 /* KORREKTUR: Das Untermenü wird jetzt per Klick (via .show-Klasse) in 2 Spalten dargestellt */
@@ -1262,7 +1267,23 @@ button[hidden],
 
 .menu-dropdown .submenu li {
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     border-radius: 4px;
+}
+
+@media (max-width: 520px) {
+    .menu-dropdown .submenu {
+        min-width: min(16rem, calc(100vw - 16px));
+    }
+
+    .menu-dropdown .submenu.show {
+        grid-template-columns: 1fr;
+    }
+
+    .menu-dropdown .submenu li {
+        white-space: normal;
+    }
 }
 
 /* NEU: Pfeil für Menüpunkte mit Submenü */
@@ -8962,6 +8983,1181 @@ body.vp-fullscreen-active .rss-manager-overlay {
     .yt-cid-input {
         font-size: 16px;
     }
+}
+
+/* ==========================================================================
+   YT-VMUSIC FLOW WIDGET (YOUTUBE-VIDEO MUSIC FLOW PLAYER)
+   ========================================================================== */
+.widget[data-widget-type="yt-vmusic-flow"] {
+    background-color: #b8352ecc;
+    color: #ffffff;
+    height: 520px;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+}
+
+.widget[data-widget-type="yt-vmusic-flow"] .widget-header {
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+}
+
+.widget[data-widget-type="yt-vmusic-flow"] .widget-name {
+    color: #ffffff;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.widget[data-widget-type="yt-vmusic-flow"] .widget-header-actions {
+    gap: 0.22rem;
+    flex-shrink: 0;
+}
+
+/* 3-way header toggle: 🔒 Privacy (youtube-nocookie) -> ▶ YT Account (youtube.com) -> 📱 YT App (Flow in YouTube App) */
+.yt-flow-embed-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.18rem;
+    background: #1f2a3a;
+    border: 1px solid #7cc4fa;
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 0.16rem 0.42rem;
+    font-size: 0.67rem;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.yt-flow-embed-mode-btn:hover {
+    filter: brightness(1.12);
+}
+
+.yt-flow-embed-mode-btn:active {
+    transform: scale(0.94);
+}
+
+.yt-flow-embed-mode-btn.mode-privat {
+    background: #1f2a3a;
+    border-color: #7cc4fa;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(124, 196, 250, 0.3);
+}
+
+.yt-flow-embed-mode-btn.mode-konto {
+    background: #1e8449;
+    border-color: #58d68d;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(88, 214, 141, 0.35);
+}
+
+.yt-flow-embed-mode-btn.mode-yt-app {
+    background: #b82820;
+    border-color: #ff6b63;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(255, 69, 58, 0.42);
+}
+
+/* Main container inside widget */
+.yt-flow-widget-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1;
+    min-height: 0;
+    padding-top: 0.28rem;
+}
+
+/* 16:9 video window */
+.yt-flow-video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0d1016;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1.5px solid rgba(15, 18, 24, 0.68);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+}
+
+.yt-flow-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.yt-flow-video-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.65rem;
+    text-align: center;
+    background: radial-gradient(circle at 50% 35%, rgba(45, 52, 68, 0.92), rgba(13, 16, 22, 0.98));
+    color: #f1f5f9;
+    z-index: 2;
+}
+
+.yt-flow-video-placeholder.hidden {
+    display: none;
+}
+
+.yt-flow-placeholder-icon {
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.yt-flow-placeholder-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.yt-flow-placeholder-sub {
+    font-size: 0.69rem;
+    opacity: 0.82;
+    line-height: 1.3;
+    max-width: 94%;
+}
+
+.yt-flow-placeholder-cta {
+    margin-top: 0.12rem;
+    background: rgba(46, 204, 113, 0.25);
+    border: 1px solid rgba(46, 204, 113, 0.8);
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 0.24rem 0.62rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.yt-flow-placeholder-cta:hover {
+    background: rgba(46, 204, 113, 0.42);
+}
+
+.yt-flow-placeholder-cta:active {
+    transform: scale(0.96);
+}
+
+.yt-flow-placeholder-cta.needs-key {
+    background: rgba(243, 156, 18, 0.28);
+    border-color: rgba(243, 156, 18, 0.85);
+}
+
+.yt-flow-placeholder-cta.needs-key:hover {
+    background: rgba(243, 156, 18, 0.45);
+}
+
+.yt-flow-placeholder-cta.yt-app-ready {
+    background: rgba(215, 42, 34, 0.78);
+    border-color: #ff6b63;
+}
+
+.yt-flow-placeholder-cta.yt-app-ready:hover {
+    background: rgba(235, 52, 44, 0.95);
+}
+
+/* Current track title + Favorite / Block / YouTube link */
+.yt-flow-now-playing-row {
+    display: flex;
+    align-items: center;
+    gap: 0.24rem;
+    min-height: 1.28rem;
+    padding: 0.08rem 0.24rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.26);
+    flex-shrink: 0;
+}
+
+.yt-flow-track-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: inherit;
+    opacity: 0.95;
+}
+
+.yt-flow-track-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14rem;
+    flex-shrink: 0;
+}
+
+.yt-flow-mini-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: inherit;
+    border-radius: 4px;
+    width: 1.32rem;
+    height: 1.22rem;
+    padding: 0;
+    font-size: 0.72rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.yt-flow-mini-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.yt-flow-mini-btn:active {
+    transform: scale(0.92);
+}
+
+.yt-flow-mini-btn.is-fav {
+    background: rgba(255, 77, 109, 0.35);
+    border-color: #ff4d6d;
+    color: #fff;
+}
+
+.yt-flow-mini-btn.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* Subtle toast/feedback bar (e.g. "Block channel too?" or status messages) */
+.yt-flow-toast-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    padding: 0.16rem 0.38rem;
+    border-radius: 4px;
+    background: rgba(15, 20, 30, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 0.68rem;
+    flex-shrink: 0;
+}
+
+.yt-flow-toast-bar.visible {
+    display: flex;
+}
+
+.yt-flow-toast-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yt-flow-toast-action-btn {
+    background: rgba(231, 76, 60, 0.38);
+    border: 1px solid rgba(231, 76, 60, 0.85);
+    color: #ffffff;
+    border-radius: 3px;
+    padding: 0.08rem 0.34rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.yt-flow-toast-action-btn:hover {
+    background: rgba(231, 76, 60, 0.62);
+}
+
+/* Progress bar / Seekbar below video window */
+.yt-flow-seek-row {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.02rem 0.12rem;
+    flex-shrink: 0;
+}
+
+.yt-flow-time-current,
+.yt-flow-time-total {
+    font-family: monospace;
+    font-size: 0.67rem;
+    opacity: 0.92;
+    min-width: 2.2rem;
+    text-align: center;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.yt-flow-seek-slider {
+    flex: 1;
+    min-width: 0;
+    height: 5px;
+    cursor: pointer;
+    accent-color: #2ecc71;
+}
+
+/* Transport & volume control bar */
+.yt-flow-controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.22rem;
+    padding: 0.22rem 0.26rem;
+    border-radius: 6px;
+    background: rgba(14, 17, 24, 0.45);
+    border: 1px solid rgba(0, 0, 0, 0.36);
+    flex-shrink: 0;
+}
+
+.yt-flow-transport {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.16rem;
+}
+
+.yt-flow-ctrl-btn {
+    width: 1.54rem;
+    height: 1.5rem;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.yt-flow-ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+.yt-flow-ctrl-btn:active {
+    transform: scale(0.92);
+}
+
+.yt-flow-ctrl-btn.yt-flow-btn-play.is-playing {
+    background: rgba(46, 204, 113, 0.42);
+    border-color: #2ecc71;
+}
+
+.yt-flow-ctrl-btn.yt-flow-btn-pause.is-paused {
+    background: rgba(243, 156, 18, 0.42);
+    border-color: #f39c12;
+}
+
+/* Volume controls on the right side of the control bar */
+.yt-flow-volume-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    position: relative;
+    flex-shrink: 0;
+    background: rgba(10, 14, 22, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 5px;
+    padding: 0.08rem 0.14rem;
+    color: #ffffff;
+    user-select: none;
+}
+
+.yt-flow-vol-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.22rem;
+    height: 1.32rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #7cc4fa;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.yt-flow-vol-btn:hover {
+    background: rgba(52, 164, 223, 0.34);
+    border-color: #7cc4fa;
+    color: #ffffff;
+}
+
+.yt-flow-vol-speaker-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    min-width: 2.5rem;
+    height: 1.32rem;
+    padding: 0 0.18rem;
+    border-radius: 3px;
+    cursor: ns-resize;
+    font-size: 0.68rem;
+    font-weight: 700;
+    transition: background-color 0.15s ease;
+}
+
+.yt-flow-vol-speaker-box:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.yt-flow-vol-icon {
+    font-size: 0.78rem;
+    line-height: 1;
+}
+
+.yt-flow-vol-pct-label {
+    font-size: 0.66rem;
+    opacity: 0.94;
+    font-variant-numeric: tabular-nums;
+}
+
+.yt-flow-vol-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 20, 28, 0.95);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    padding: 0.12rem 0.36rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 20;
+}
+
+.yt-flow-volume-controls.show-vol-tooltip .yt-flow-vol-tooltip {
+    opacity: 1;
+}
+
+/* Lower scrollable area: Flow Options / Moods & Occasions / Genres */
+.yt-flow-options-scroll {
+    flex: 1;
+    min-height: 98px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 6px;
+    border: 1.5px solid rgba(15, 18, 24, 0.68);
+    background: rgba(16, 20, 28, 0.55);
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.45) rgba(0, 0, 0, 0.2);
+}
+
+.yt-flow-options-scroll::-webkit-scrollbar {
+    width: 7px;
+}
+
+.yt-flow-options-scroll::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.yt-flow-options-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.42);
+    border-radius: 4px;
+}
+
+.yt-flow-options-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.yt-flow-section {
+    border-bottom: 1px solid rgba(15, 18, 24, 0.55);
+}
+
+.yt-flow-section:last-child {
+    border-bottom: none;
+}
+
+/* Color-coded sticky section header bars */
+.yt-flow-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.22rem;
+    padding: 0.28rem 0.34rem;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.yt-flow-section-header.yt-flow-hdr-options {
+    background: #3aa9e0;
+    color: #0e1d29;
+}
+
+.yt-flow-section-header.yt-flow-hdr-moods {
+    background: #e7d15c;
+    color: #1c1d18;
+}
+
+.yt-flow-section-header.yt-flow-hdr-genres {
+    background: #4bc5a7;
+    color: #0e241f;
+}
+
+.yt-flow-section-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+}
+
+.yt-flow-section-toggle:hover {
+    opacity: 0.85;
+}
+
+.yt-flow-chevron {
+    display: inline-block;
+    font-size: 0.72rem;
+    line-height: 1;
+    width: 0.75rem;
+    text-align: center;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+
+.yt-flow-section.is-open > .yt-flow-section-header .yt-flow-chevron {
+    transform: rotate(90deg);
+}
+
+.yt-flow-section-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yt-flow-count-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.05rem;
+    height: 1.02rem;
+    padding: 0 0.24rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.22);
+    color: inherit;
+    font-size: 0.64rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.yt-flow-count-badge.has-count {
+    display: inline-flex;
+}
+
+/* Status LED (Green / Amber / Pulsing Red) + clickable trigger */
+.yt-flow-status-dot {
+    width: 0.74rem;
+    height: 0.74rem;
+    border-radius: 50%;
+    border: 1.5px solid rgba(15, 23, 34, 0.55);
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.12s ease;
+}
+
+.yt-flow-status-dot:hover {
+    transform: scale(1.22);
+}
+
+.yt-flow-status-dot:active {
+    transform: scale(0.95);
+}
+
+.yt-flow-status-dot.status-ready {
+    background-color: #2ecc71;
+    box-shadow: 0 0 7px 1.5px rgba(46, 204, 113, 0.85);
+}
+
+.yt-flow-status-dot.status-pending {
+    background-color: #f39c12;
+    box-shadow: 0 0 8px 2px rgba(243, 156, 18, 0.9);
+    animation: ytFlowPulseAmber 1.5s infinite ease-in-out;
+}
+
+.yt-flow-status-dot.status-loading {
+    background-color: #e74c3c;
+    box-shadow: 0 0 8px 2px rgba(231, 76, 60, 0.92);
+    animation: ytFlowPulseRed 0.9s infinite ease-in-out;
+}
+
+.yt-flow-status-dot.status-error {
+    background-color: #c0392b;
+    box-shadow: 0 0 7px 1.5px rgba(231, 76, 60, 0.85);
+}
+
+@keyframes ytFlowPulseRed {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 6px 1px rgba(231, 76, 60, 0.8); }
+    50% { transform: scale(1.22); box-shadow: 0 0 11px 3px rgba(255, 75, 58, 1); }
+}
+
+@keyframes ytFlowPulseAmber {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 6px 1px rgba(243, 156, 18, 0.78); }
+    50% { transform: scale(1.16); box-shadow: 0 0 10px 2.5px rgba(241, 196, 15, 0.98); }
+}
+
+/* Right header controls per section: Complexity [1-5] + Shuffle [🔀] */
+.yt-flow-header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.16rem;
+    flex-shrink: 0;
+}
+
+.yt-flow-complexity-btn {
+    min-width: 1.28rem;
+    height: 1.24rem;
+    padding: 0 0.2rem;
+    border-radius: 3px;
+    border: 1px solid rgba(15, 18, 24, 0.52);
+    background: rgba(255, 255, 255, 0.78);
+    color: #111827;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.yt-flow-complexity-btn:hover {
+    background: #ffffff;
+}
+
+.yt-flow-complexity-btn:active {
+    transform: scale(0.92);
+}
+
+/* Compact track length filter button (≤10m / ≤6m / All) in Flow Options bar */
+.yt-flow-duration-btn {
+    height: 1.24rem;
+    padding: 0 0.28rem;
+    border-radius: 3px;
+    border: 1px solid rgba(15, 18, 24, 0.52);
+    background: rgba(255, 255, 255, 0.72);
+    color: #111827;
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.yt-flow-duration-btn:hover {
+    background: #ffffff;
+}
+
+.yt-flow-duration-btn:active {
+    transform: scale(0.92);
+}
+
+.yt-flow-duration-btn.is-filtered {
+    background: #145a32;
+    border-color: rgba(15, 18, 24, 0.65);
+    color: #ffffff;
+}
+
+.yt-flow-duration-btn.is-filtered:hover {
+    background: #196f3d;
+}
+
+/* Compact AI music filter button (AI / AI✕) in Flow Options bar */
+.yt-flow-ai-filter-btn {
+    height: 1.24rem;
+    padding: 0 0.25rem;
+    border-radius: 3px;
+    border: 1px solid rgba(15, 18, 24, 0.52);
+    background: rgba(255, 255, 255, 0.72);
+    color: #111827;
+    font-size: 0.63rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.yt-flow-ai-filter-btn:hover {
+    background: #ffffff;
+}
+
+.yt-flow-ai-filter-btn:active {
+    transform: scale(0.92);
+}
+
+.yt-flow-ai-filter-btn.is-blocking {
+    background: #922b21;
+    border-color: rgba(15, 18, 24, 0.7);
+    color: #ffffff;
+}
+
+.yt-flow-ai-filter-btn.is-blocking:hover {
+    background: #b03a2e;
+}
+
+.yt-flow-duration-row,
+.yt-flow-ai-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    padding-top: 0.22rem;
+    border-top: 1px solid rgba(18, 37, 52, 0.16);
+    font-size: 0.68rem;
+}
+
+.yt-flow-duration-detail-label,
+.yt-flow-ai-detail-label {
+    font-weight: 700;
+}
+
+.yt-flow-shuffle-btn {
+    width: 1.4rem;
+    height: 1.24rem;
+    padding: 0;
+    border-radius: 3px;
+    border: 1px solid rgba(15, 18, 24, 0.55);
+    background: rgba(255, 255, 255, 0.88);
+    color: #111827;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.yt-flow-shuffle-btn svg {
+    width: 0.82rem;
+    height: 0.82rem;
+    pointer-events: none;
+}
+
+.yt-flow-shuffle-btn:hover {
+    background: #ffffff;
+}
+
+.yt-flow-shuffle-btn:active {
+    transform: scale(0.9);
+}
+
+/* Collapsible section content (Flow Options open by default, Moods & Genres collapsed) */
+.yt-flow-section-body {
+    display: none;
+    flex-direction: column;
+}
+
+.yt-flow-section.is-open > .yt-flow-section-body {
+    display: flex;
+}
+
+/* Flow Options detail area (Discovery slider + summary + quick actions) */
+.yt-flow-options-detail {
+    padding: 0.42rem 0.45rem;
+    background: #dff1fb;
+    color: #122534;
+    display: flex;
+    flex-direction: column;
+    gap: 0.36rem;
+    font-size: 0.7rem;
+}
+
+.yt-flow-discovery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 0.69rem;
+}
+
+.yt-flow-discovery-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.24rem;
+}
+
+.yt-flow-discovery-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.26rem;
+    height: 1.24rem;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid rgba(18, 37, 52, 0.34);
+    background: rgba(18, 37, 52, 0.12);
+    color: #122534;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+}
+
+.yt-flow-discovery-btn:hover {
+    background: rgba(31, 123, 182, 0.24);
+    border-color: #1f7bb6;
+    color: #0e1d29;
+}
+
+.yt-flow-discovery-btn:active {
+    transform: scale(0.92);
+}
+
+.yt-flow-discovery-slider {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 4px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #1f7bb6;
+}
+
+.yt-flow-discovery-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.63rem;
+    opacity: 0.82;
+}
+
+.yt-flow-options-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding-top: 0.22rem;
+    border-top: 1px solid rgba(18, 37, 52, 0.16);
+    flex-wrap: wrap;
+}
+
+.yt-flow-meta-summary {
+    font-size: 0.66rem;
+    opacity: 0.88;
+}
+
+.yt-flow-options-btn-row {
+    display: flex;
+    align-items: center;
+    gap: 0.22rem;
+}
+
+.yt-flow-small-pill-btn {
+    background: rgba(18, 37, 52, 0.12);
+    border: 1px solid rgba(18, 37, 52, 0.32);
+    color: #122534;
+    border-radius: 4px;
+    padding: 0.14rem 0.36rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.yt-flow-small-pill-btn:hover {
+    background: rgba(18, 37, 52, 0.22);
+}
+
+.yt-flow-small-pill-btn.primary {
+    background: #1f7bb6;
+    border-color: #145a88;
+    color: #ffffff;
+}
+
+.yt-flow-small-pill-btn.primary:hover {
+    background: #186497;
+}
+
+/* Rows for Moods & Occasions (warm beige) and Genres (light mint) */
+.yt-flow-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.26rem 0.4rem 0.26rem 0.44rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.14);
+    border-left: 4px solid var(--yt-flow-accent, #666);
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+.yt-flow-section-moods .yt-flow-item-row {
+    background: #efe6cb;
+    color: #1e201a;
+}
+
+.yt-flow-section-moods .yt-flow-item-row:hover {
+    background: #e7dba8;
+}
+
+.yt-flow-section-moods .yt-flow-item-row.is-checked {
+    background: #dfce86;
+}
+
+.yt-flow-section-genres .yt-flow-item-row {
+    background: #daf3ec;
+    color: #122622;
+}
+
+.yt-flow-section-genres .yt-flow-item-row:hover {
+    background: #c5ebe1;
+}
+
+.yt-flow-section-genres .yt-flow-item-row.is-checked {
+    background: #a5e2d2;
+}
+
+.yt-flow-item-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yt-flow-item-checkbox {
+    width: 0.92rem;
+    height: 0.92rem;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #1f2937;
+    flex-shrink: 0;
+}
+
+/* Favorites & Blocklist modal */
+.yt-flow-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 12, 20, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10050;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.yt-flow-modal-box {
+    width: 100%;
+    max-width: 520px;
+    max-height: 82vh;
+    background: #1b2230;
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.yt-flow-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.yt-flow-modal-header h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.yt-flow-modal-close {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+}
+
+.yt-flow-modal-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.yt-flow-modal-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.yt-flow-modal-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #94a3b8;
+    padding: 0.58rem 0.6rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.yt-flow-modal-tab:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.yt-flow-modal-tab.active {
+    color: #ffffff;
+    border-bottom-color: #3aa9e0;
+    background: rgba(58, 169, 224, 0.12);
+}
+
+.yt-flow-modal-body {
+    padding: 0.8rem 1rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.yt-flow-modal-empty {
+    text-align: center;
+    padding: 1.4rem 0.6rem;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.yt-flow-modal-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.48rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.yt-flow-modal-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.yt-flow-modal-item-title {
+    font-size: 0.83rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yt-flow-modal-item-sub {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yt-flow-modal-item-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+}
+
+.yt-flow-modal-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    border-radius: 4px;
+    padding: 0.22rem 0.48rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.yt-flow-modal-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.yt-flow-modal-btn.danger:hover {
+    background: rgba(231, 76, 60, 0.45);
+    border-color: #e74c3c;
+}
+
+.yt-flow-modal-btn.copied {
+    background: rgba(46, 204, 113, 0.38);
+    border-color: #2ecc71;
+    color: #ffffff;
+}
+
+.yt-flow-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.18);
 }
 
 /* =========================================================

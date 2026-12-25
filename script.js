@@ -1044,6 +1044,59 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: "NASA TV", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8" }
     ];
 
+    // Constants for the YT-VMusic Flow Widget (must be initialized BEFORE loadState() so saved widgets restore cleanly)
+    const YT_FLOW_MOODS = [
+        { id: 'chillig', label: 'Chill', accent: '#8ab4f8', query: 'chill relaxing music' },
+        { id: 'gaming', label: 'Gaming', accent: '#6c757d', query: 'gaming electronic music' },
+        { id: 'gute-laune', label: 'Feel Good', accent: '#a8e6a1', query: 'feel good happy upbeat music' },
+        { id: 'herbst', label: 'Autumn', accent: '#9bb7f0', query: 'autumn cozy acoustic indie music' },
+        { id: 'konzentration', label: 'Focus', accent: '#cfd8dc', query: 'focus study concentration instrumental music' },
+        { id: 'party', label: 'Party', accent: '#a970ff', query: 'party dance hits music' },
+        { id: 'power', label: 'Energy', accent: '#ffe082', query: 'energetic power pump up music' },
+        { id: 'romantik', label: 'Romance', accent: '#c62828', query: 'romantic love songs music' },
+        { id: 'schlafen', label: 'Sleep', accent: '#7e57c2', query: 'sleep calm ambient relaxing music' },
+        { id: 'sommer', label: 'Summer', accent: '#fff176', query: 'summer vibes hits music' },
+        { id: 'traurig', label: 'Sad', accent: '#9e9e9e', query: 'sad emotional songs music' },
+        { id: 'unterwegs', label: 'On the Road', accent: '#ffca28', query: 'road trip driving music' },
+        { id: 'weihnachten', label: 'Christmas', accent: '#43a047', query: 'christmas holiday music songs' },
+        { id: 'winter', label: 'Winter', accent: '#4dd0e1', query: 'winter cozy chill music' },
+        { id: 'workout', label: 'Workout', accent: '#ff8a65', query: 'workout gym motivation music' }
+    ];
+
+    const YT_FLOW_GENRES = [
+        { id: 'afro', label: 'Afro', accent: '#43a047', query: 'afrobeats afro music' },
+        { id: 'arabisch', label: 'Arabic', accent: '#ef6c00', query: 'arabic music songs' },
+        { id: 'blues', label: 'Blues', accent: '#1e88e5', query: 'blues music' },
+        { id: 'bollywood-desi', label: 'Bollywood & Desi', accent: '#7e57c2', query: 'bollywood desi music songs' },
+        { id: 'country-americana', label: 'Country & Americana', accent: '#1976d2', query: 'country americana music' },
+        { id: 'dance-elektro', label: 'Dance & Electronic', accent: '#26c6da', query: 'dance electronic house music' },
+        { id: 'deutschpop', label: 'German Pop', accent: '#ce93d8', query: 'Deutschpop Musik' },
+        { id: 'deutschrap', label: 'German Rap', accent: '#f4511e', query: 'Deutschrap Hip Hop' },
+        { id: 'familie', label: 'Family', accent: '#29b6f6', query: 'family friendly pop music' },
+        { id: 'folk-akustik', label: 'Folk & Acoustic', accent: '#66bb6a', query: 'folk acoustic guitar music' },
+        { id: 'hip-hop', label: 'Hip-Hop', accent: '#e65100', query: 'hip hop rap music' },
+        { id: 'indie-alternative', label: 'Indie & Alternative', accent: '#cfd8dc', query: 'indie alternative rock music' },
+        { id: 'j-pop', label: 'J-Pop', accent: '#f48fb1', query: 'j-pop japanese pop music' },
+        { id: 'jahrzehnte', label: 'Decades', accent: '#c5e1a5', query: '80s 90s 2000s classic hits music' },
+        { id: 'jazz', label: 'Jazz', accent: '#4fc3f7', query: 'jazz music' },
+        { id: 'k-pop', label: 'K-Pop', accent: '#b39ddb', query: 'k-pop korean pop music' },
+        { id: 'klassische-musik', label: 'Classical', accent: '#e0e0e0', query: 'classical orchestra piano music' },
+        { id: 'latin', label: 'Latin', accent: '#ffd54f', query: 'latin reggaeton salsa music' },
+        { id: 'mandopop-cantopop', label: 'Mandopop & Cantopop', accent: '#ffab91', query: 'mandopop cantopop music' },
+        { id: 'metal', label: 'Metal', accent: '#b0bec5', query: 'heavy metal rock music' },
+        { id: 'pop', label: 'Pop', accent: '#ec407a', query: 'pop music hits' },
+        { id: 'rnb-soul', label: 'R&B & Soul', accent: '#5c6bc0', query: 'r&b soul music' },
+        { id: 'reggae-karibik', label: 'Reggae & Caribbean', accent: '#fff59d', query: 'reggae caribbean music' },
+        { id: 'rock', label: 'Rock', accent: '#d84315', query: 'rock music' },
+        { id: 'schlager', label: 'Schlager', accent: '#b388ff', query: 'Deutscher Schlager Musik' },
+        { id: 'soundtracks-musicals', label: 'Soundtracks & Musicals', accent: '#80deea', query: 'movie soundtrack musical score' }
+    ];
+
+    const YT_FLOW_LIBRARY_KEY = 'clavisYtFlowLibrary';
+    const YT_FLOW_CACHE_KEY = 'clavisYtFlowCache';
+    const YT_FLOW_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+    const YT_FLOW_MAX_CACHE_BUCKETS = 28;
+
     // Persistenten RSS-Cache beim Start aus dem localStorage wiederherstellen (teilt geladene Feeds zwischen allen Browserfenstern)
     try {
         const persistedRssCache = JSON.parse(localStorage.getItem('clavisRssItemCache'));
@@ -1247,6 +1300,41 @@ document.addEventListener('DOMContentLoaded', () => {
                             widget.ytCidState.clearHistory();
                         }
                         closeAllMenus();
+                        break;
+                    // Actions for the YT-VMusic Flow Widget
+                    case 'yt-flow-open-in-app':
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.openFlowInYouTubeApp === 'function') {
+                            widget.ytFlowState.openFlowInYouTubeApp();
+                        }
+                        closeAllMenus();
+                        break;
+                    case 'yt-flow-reload':
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.reloadFlow === 'function') {
+                            widget.ytFlowState.reloadFlow({ forceFresh: true, autoPlay: true });
+                        }
+                        closeAllMenus();
+                        break;
+                    case 'yt-flow-manage-lists':
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.openLibraryModal === 'function') {
+                            widget.ytFlowState.openLibraryModal('favorites');
+                        }
+                        closeAllMenus();
+                        break;
+                    case 'yt-flow-clear-selection':
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.clearSelection === 'function') {
+                            widget.ytFlowState.clearSelection();
+                        }
+                        closeAllMenus();
+                        break;
+                    case 'yt-flow-clear-cache':
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.clearSearchCache === 'function') {
+                            widget.ytFlowState.clearSearchCache();
+                        }
+                        closeAllMenus();
+                        break;
+                    case 'yt-flow-open-api-settings':
+                        closeAllMenus();
+                        openMainMenuForYouTubeApiKey();
                         break;
                     // NEU: Aktion zum Öffnen der Senderverwaltung für das Radio-Widget
                     case 'manage-radio-stations':
@@ -1563,6 +1651,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (widget && widget.ytRssState && typeof widget.ytRssState.cleanup === 'function') {
                             widget.ytRssState.cleanup();
                         }
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.cleanup === 'function') {
+                            widget.ytFlowState.cleanup();
+                        }
                         const parentTabOfDeleted = widget ? widget.closest('.tab-content') : null;
                         if (widget) widget.remove();
                         if (parentTabOfDeleted) syncCanonicalWidgets(parentTabOfDeleted);
@@ -1645,19 +1736,76 @@ document.addEventListener('DOMContentLoaded', () => {
                     submenu.style.left = '';
                     submenu.style.right = '';
                     submenu.style.top = '';
+                    submenu.style.maxHeight = '';
                     submenu.classList.toggle('show');
                     if (submenu.classList.contains('show')) {
-                        const subRect = submenu.getBoundingClientRect();
-                        if (subRect.right > window.innerWidth - 10) {
-                            submenu.style.left = 'auto';
-                            submenu.style.right = '100%';
-                        }
+                        const edgePad = 8;
+                        const viewportW = window.innerWidth;
+                        const viewportH = window.innerHeight;
+                        const toggleRect = submenuToggle.getBoundingClientRect();
+                        const parentRect = parentMenu.getBoundingClientRect();
                         const tickerEl = document.getElementById('rss-ticker-container');
                         const tickerHeight = (tickerEl && tickerEl.offsetHeight && !document.body.classList.contains('rss-ticker-hidden')) ? tickerEl.offsetHeight : 0;
-                        const maxBottom = window.innerHeight - tickerHeight - 8;
+                        const maxBottom = viewportH - tickerHeight - edgePad;
+
+                        let subRect = submenu.getBoundingClientRect();
+                        const subWidth = Math.min(subRect.width, viewportW - edgePad * 2);
+                        const spaceRight = viewportW - edgePad - parentRect.right;
+                        const spaceLeft = parentRect.left - edgePad;
+
+                        if (spaceRight >= subWidth) {
+                            // Enough room to the right of the menu
+                            submenu.style.left = '100%';
+                            submenu.style.right = 'auto';
+                            submenu.style.top = '-5px';
+                        } else if (spaceLeft >= subWidth) {
+                            // Enough room to the left of the menu
+                            submenu.style.left = 'auto';
+                            submenu.style.right = '100%';
+                            submenu.style.top = '-5px';
+                        } else {
+                            // Neither right nor left has enough room (e.g. iPad portrait / centered tabs / smartphone):
+                            // Open directly below "Widget Templates" and align horizontally within the viewport
+                            const desiredViewportLeft = Math.max(
+                                edgePad,
+                                Math.min(
+                                    toggleRect.left + (toggleRect.width - subWidth) / 2,
+                                    viewportW - edgePad - subWidth
+                                )
+                            );
+                            submenu.style.left = `${Math.round(desiredViewportLeft - toggleRect.left)}px`;
+                            submenu.style.right = 'auto';
+                            submenu.style.top = 'calc(100% + 4px)';
+                        }
+
+                        // Horizontal safety clamp so the submenu is never clipped on the left or right
+                        subRect = submenu.getBoundingClientRect();
+                        if (subRect.left < edgePad) {
+                            const currentLeft = parseFloat(getComputedStyle(submenu).left) || 0;
+                            submenu.style.left = `${Math.round(currentLeft + (edgePad - subRect.left))}px`;
+                            submenu.style.right = 'auto';
+                            subRect = submenu.getBoundingClientRect();
+                        } else if (subRect.right > viewportW - edgePad) {
+                            const currentLeft = parseFloat(getComputedStyle(submenu).left) || 0;
+                            submenu.style.left = `${Math.round(currentLeft - (subRect.right - (viewportW - edgePad)))}px`;
+                            submenu.style.right = 'auto';
+                            subRect = submenu.getBoundingClientRect();
+                        }
+
+                        // Vertical constraint: do not extend under the RSS ticker or off the top of the screen
+                        const maxAvailableHeight = Math.max(180, maxBottom - edgePad);
+                        submenu.style.maxHeight = `${Math.floor(maxAvailableHeight)}px`;
+                        subRect = submenu.getBoundingClientRect();
                         if (subRect.bottom > maxBottom) {
+                            const currentTop = parseFloat(getComputedStyle(submenu).top) || 0;
                             const overflowY = Math.ceil(subRect.bottom - maxBottom);
-                            submenu.style.top = `${-5 - overflowY}px`;
+                            const maxShiftUp = Math.max(0, subRect.top - edgePad);
+                            const shiftUp = Math.min(overflowY, maxShiftUp);
+                            submenu.style.top = `${Math.round(currentTop - shiftUp)}px`;
+                            subRect = submenu.getBoundingClientRect();
+                            if (subRect.bottom > maxBottom) {
+                                submenu.style.maxHeight = `${Math.max(140, Math.floor(maxBottom - subRect.top))}px`;
+                            }
                         }
                     }
                 }
@@ -1766,9 +1914,75 @@ document.addEventListener('DOMContentLoaded', () => {
         return cols;
     }
 
-    // Verteilt die Widgets eines Tabs auf die für die Fensterbreite passende Spaltenanzahl.
-    // Wenn für diese Spaltenanzahl bereits eine manuelle Anordnung gespeichert wurde (z.B. vor dem Vollbildmodus),
-    // wird jedes Widget exakt wieder an seinen ursprünglichen Platz gesetzt!
+    // Captures / restores playback state (fallback for browsers without Element.prototype.moveBefore such as Safari / iOS)
+    function captureWidgetDomMoveSnapshot(widget) {
+        if (!widget) return null;
+        const ytFlow = (widget.ytFlowState && typeof widget.ytFlowState.prepareForDomMove === 'function')
+            ? widget.ytFlowState.prepareForDomMove()
+            : null;
+        const ytRss = (widget.ytRssState && typeof widget.ytRssState.prepareForDomMove === 'function')
+            ? widget.ytRssState.prepareForDomMove()
+            : null;
+        return (ytFlow || ytRss) ? { ytFlow, ytRss } : null;
+    }
+
+    function restoreWidgetDomMoveSnapshot(widget, snapshot) {
+        if (!widget || !snapshot) return;
+        if (snapshot.ytFlow && widget.ytFlowState && typeof widget.ytFlowState.resumeAfterDomMove === 'function') {
+            widget.ytFlowState.resumeAfterDomMove(snapshot.ytFlow);
+        }
+        if (snapshot.ytRss && widget.ytRssState && typeof widget.ytRssState.resumeAfterDomMove === 'function') {
+            widget.ytRssState.resumeAfterDomMove(snapshot.ytRss);
+        }
+    }
+
+    // Moves a widget while preserving active iframe state (uses moveBefore() so running YouTube iframes
+    // do NOT reload during maximize/resize or drag & drop, with seamless resume fallback for Safari / iOS).
+    function moveWidgetPreservingState(targetParent, widget, beforeElement = null) {
+        if (!targetParent || !widget || beforeElement === widget) return false;
+        const refNode = (beforeElement && beforeElement.parentElement === targetParent) ? beforeElement : null;
+
+        // No-op if the widget is already at the exact target position
+        if (widget.parentElement === targetParent) {
+            if (refNode === null && targetParent.lastElementChild === widget) return false;
+            if (refNode !== null && widget.nextElementSibling === refNode) return false;
+        }
+
+        // 1. Preferred: atomic DOM move via moveBefore() (no iframe reload, no audio interruption)
+        if (typeof targetParent.moveBefore === 'function' && targetParent.isConnected && widget.isConnected) {
+            try {
+                targetParent.moveBefore(widget, refNode);
+                return true;
+            } catch (e) {
+                // Fall back to insertBefore/appendChild below
+            }
+        }
+
+        // 2. Fallback for browsers without moveBefore() (e.g. Safari / iOS): save playback position and resume after move
+        const isDragging = Boolean(widget.classList && widget.classList.contains('dragging'));
+        let snapshot = null;
+        if (isDragging) {
+            if (!widget._pendingDomMoveSnapshot) {
+                widget._pendingDomMoveSnapshot = captureWidgetDomMoveSnapshot(widget);
+            }
+        } else {
+            snapshot = captureWidgetDomMoveSnapshot(widget);
+        }
+
+        if (refNode) {
+            targetParent.insertBefore(widget, refNode);
+        } else {
+            targetParent.appendChild(widget);
+        }
+
+        if (!isDragging && snapshot) {
+            restoreWidgetDomMoveSnapshot(widget, snapshot);
+        }
+        return true;
+    }
+
+    // Rebalances a tab's widgets across the fitting column count using a minimal 2-pass diff.
+    // Unchanged widgets are never touched; moved widgets use moveWidgetPreservingState().
     function rebalanceTabColumns(tabContent, targetMaxCols) {
         if (!tabContent) return;
         const widgetsContainer = tabContent.querySelector('.widgets');
@@ -1778,7 +1992,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const desiredColCount = Math.max(1, maxCols);
         const currentDomWidgets = Array.from(widgetsContainer.querySelectorAll('.widget'));
 
-        // Kanonische Reihenfolge aktuell halten
+        // Keep canonical widget order up to date
         let orderedWidgets = Array.isArray(tabContent._canonicalWidgets)
             ? tabContent._canonicalWidgets.filter(w => w && w.isConnected && widgetsContainer.contains(w))
             : [];
@@ -1791,40 +2005,72 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const cols = ensureColumnElements(widgetsContainer, desiredColCount);
         const savedSnapshot = tabContent._columnLayoutsByCount && tabContent._columnLayoutsByCount[desiredColCount];
+        const targetColumnWidgets = Array.from({ length: desiredColCount }, () => []);
 
         if (Array.isArray(savedSnapshot) && savedSnapshot.length > 0) {
-            // Stelle die exakt gespeicherte Spaltenzuordnung für diese Fensterbreite wieder her
+            // Compute exact saved column assignment for this viewport width
             const placed = new Set();
             savedSnapshot.forEach((colWidgets, colIdx) => {
-                const targetCol = cols[Math.min(colIdx, desiredColCount - 1)];
+                const targetIdx = Math.min(colIdx, desiredColCount - 1);
                 colWidgets.forEach(w => {
                     if (w && w.isConnected && widgetsContainer.contains(w) && !placed.has(w)) {
-                        targetCol.appendChild(w);
+                        targetColumnWidgets[targetIdx].push(w);
                         placed.add(w);
                     }
                 });
             });
-            // Falls zwischendurch neue Widgets hinzugekommen sind, verteile sie auf die kürzesten Spalten
+            // Place newly added widgets into the shortest columns
             orderedWidgets.forEach(w => {
                 if (!placed.has(w)) {
-                    let shortestCol = cols[0];
+                    let shortestIdx = 0;
                     for (let i = 1; i < desiredColCount; i++) {
-                        if (cols[i].children.length < shortestCol.children.length) {
-                            shortestCol = cols[i];
+                        if (targetColumnWidgets[i].length < targetColumnWidgets[shortestIdx].length) {
+                            shortestIdx = i;
                         }
                     }
-                    shortestCol.appendChild(w);
+                    targetColumnWidgets[shortestIdx].push(w);
                     placed.add(w);
                 }
             });
         } else if (orderedWidgets.length > 0) {
             orderedWidgets.forEach((widget, index) => {
-                const targetCol = cols[index % desiredColCount];
-                targetCol.appendChild(widget);
+                targetColumnWidgets[index % desiredColCount].push(widget);
             });
         }
 
-        // Überzählige leere Spalten rechts über desiredColCount hinaus entfernen
+        // Pass 1: Only move widgets that actually change columns
+        for (let colIdx = 0; colIdx < desiredColCount; colIdx++) {
+            const targetCol = cols[colIdx];
+            const desiredList = targetColumnWidgets[colIdx];
+            for (let i = 0; i < desiredList.length; i++) {
+                const w = desiredList[i];
+                if (w.parentElement !== targetCol) {
+                    let nextAnchor = null;
+                    for (let j = i + 1; j < desiredList.length; j++) {
+                        if (desiredList[j].parentElement === targetCol) {
+                            nextAnchor = desiredList[j];
+                            break;
+                        }
+                    }
+                    moveWidgetPreservingState(targetCol, w, nextAnchor);
+                }
+            }
+        }
+
+        // Pass 2: Fix ordering within each column only where it actually differs
+        for (let colIdx = 0; colIdx < desiredColCount; colIdx++) {
+            const targetCol = cols[colIdx];
+            const desiredList = targetColumnWidgets[colIdx];
+            for (let i = 0; i < desiredList.length; i++) {
+                const desiredWidget = desiredList[i];
+                const currentAtPos = targetCol.children[i] || null;
+                if (currentAtPos !== desiredWidget) {
+                    moveWidgetPreservingState(targetCol, desiredWidget, currentAtPos);
+                }
+            }
+        }
+
+        // Remove surplus empty columns beyond desiredColCount
         for (let i = cols.length - 1; i >= desiredColCount; i--) {
             if (cols[i].children.length === 0) {
                 cols[i].remove();
@@ -2321,13 +2567,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetColumn = resolveTargetColumn(targetEl, clientX, clientY);
             if (targetColumn) {
                 const afterElement = getDragAfterElement(targetColumn, clientY, '.widget');
-                if (afterElement == null) {
-                    if (targetColumn.lastElementChild !== draggingElement) {
-                        targetColumn.appendChild(draggingElement);
-                    }
-                } else if (afterElement !== draggingElement.nextElementSibling || draggingElement.parentElement !== targetColumn) {
-                    targetColumn.insertBefore(draggingElement, afterElement);
-                }
+                moveWidgetPreservingState(targetColumn, draggingElement, afterElement || null);
             }
         };
 
@@ -2583,11 +2823,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const restoreOriginalWidgetPosition = (widget, origPos) => {
             if (!widget || !origPos || !origPos.parent || !origPos.parent.isConnected) return;
-            if (origPos.nextSibling && origPos.nextSibling.parentElement === origPos.parent) {
-                origPos.parent.insertBefore(widget, origPos.nextSibling);
-            } else {
-                origPos.parent.appendChild(widget);
-            }
+            moveWidgetPreservingState(origPos.parent, widget, origPos.nextSibling || null);
         };
 
         const cleanupTouchWidgetDragState = (widget) => {
@@ -2599,6 +2835,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 widget.classList.remove('dragging');
                 const isExpanded = widget.classList.contains('vp-css-fullscreen') || widget.classList.contains('browser-slideshow-expanded');
                 widget.draggable = isExpanded ? false : touchOriginDraggable;
+                // Fallback for browsers without moveBefore() (e.g. Safari / iOS): restore playback position once after drop
+                if (widget._pendingDomMoveSnapshot) {
+                    const pendingSnap = widget._pendingDomMoveSnapshot;
+                    widget._pendingDomMoveSnapshot = null;
+                    restoreWidgetDomMoveSnapshot(widget, pendingSnap);
+                }
             }
             touchPendingWidget = null;
             touchActiveWidget = null;
@@ -2742,7 +2984,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (activeWidgetsContainer) {
                         const cols = ensureColumnElements(activeWidgetsContainer, getMaxFittingWidgetColumns());
                         if (cols.length > 0) {
-                            cols[0].appendChild(draggedWidget);
+                            moveWidgetPreservingState(cols[0], draggedWidget, null);
                         }
                     }
                 }
@@ -2810,12 +3052,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Wenn im 'drop'-Event eine Kopie erstellt wurde (egal ob per Tab oder Strg),
                 // müssen wir hier nur noch das Original-Widget an seinen Platz zurücksetzen.
                 if (widgetActionHandledOnDrop && originalWidgetPosition) {
-                    // Wir müssen nur das Original-Widget an seinen alten Platz zurücksetzen.
-                    if (originalWidgetPosition.nextSibling) {
-                        originalWidgetPosition.parent.insertBefore(draggedWidget, originalWidgetPosition.nextSibling);
-                    } else {
-                        originalWidgetPosition.parent.appendChild(draggedWidget);
-                    }
+                    // Reset the original widget back to its previous position while preserving state
+                    moveWidgetPreservingState(originalWidgetPosition.parent, draggedWidget, originalWidgetPosition.nextSibling || null);
+                }
+                // Fallback for browsers without moveBefore(): restore playback position once after dropping
+                if (draggedWidget._pendingDomMoveSnapshot) {
+                    const pendingSnap = draggedWidget._pendingDomMoveSnapshot;
+                    draggedWidget._pendingDomMoveSnapshot = null;
+                    restoreWidgetDomMoveSnapshot(draggedWidget, pendingSnap);
                 }
                 // Wenn keine Aktion im 'drop'-Event stattfand, war es ein normales Verschieben.
                 // Dafür ist hier keine weitere Logik nötig, da die DOM-Änderung bereits in 'dragover' passiert ist.
@@ -3095,6 +3339,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <li data-action="add-widget" data-type="rss">RSS Feed Widget</li>
                             <li data-action="add-widget" data-type="youtube-rss">YouTube RSS Feed Widget</li>
                             <li data-action="add-widget" data-type="youtube-channel-id">YouTube Channel-ID Finder</li>
+                            <li data-action="add-widget" data-type="yt-vmusic-flow">YT-VMusic Flow Widget</li>
                             <li data-action="add-widget" data-type="radio">Radio Widget</li>
                             <li data-action="add-widget" data-type="audio-player">Audio Player Widget</li>
                             <li data-action="add-widget" data-type="dice">Ask the Dice Widget</li>
@@ -3359,6 +3604,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                            (type === 'rss' ? 'RSS Feeds' : 
                                            (type === 'youtube-rss' ? 'YouTube RSS Feeds' : 
                                            (type === 'youtube-channel-id' ? 'YouTube Channel-ID Finder' : 
+                                           (type === 'yt-vmusic-flow' ? 'YT-VMusic Flow' : 
                                            (type === 'radio' ? 'Radio' : 
                                            (type === 'audio-player' ? 'Audio Player' : 
                                            (type === 'dice' ? 'Ask the Dice' : 
@@ -3368,7 +3614,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                            (type === 'video-player' ? 'TV/Video Player' : 
                                            (type === 'calendar' ? 'Calendar' : 
                                            (type === 'calculator' ? 'Calculator' : 
-                                           (type === 'quote-of-the-day' ? 'Quote of the Day' : 'New Widget')))))))))))))))))));
+                                           (type === 'quote-of-the-day' ? 'Quote of the Day' : 'New Widget'))))))))))))))))))));
         const widgetContent = options.content || ''; // Für den Inhalt des Notiz-Widgets
  
         // Wenn die Funktion ohne spezifischen Tab-Container aufgerufen wird, nimm den aktiven.
@@ -3722,6 +3968,134 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="yt-cid-history-list">
                             <div class="yt-cid-history-empty">No lookups yet. Paste a YouTube channel link above to find its UC… Channel-ID.</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (type === 'yt-vmusic-flow') {
+            const shuffleSvg = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>';
+            innerContentHTML = `
+                <div class="yt-flow-widget-container">
+                    <div class="yt-flow-video-wrap">
+                        <iframe class="yt-flow-iframe" src="about:blank" title="YT-VMusic Flow Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        <div class="yt-flow-video-placeholder">
+                            <div class="yt-flow-placeholder-icon">🎵</div>
+                            <div class="yt-flow-placeholder-title">YT-VMusic Flow Ready</div>
+                            <div class="yt-flow-placeholder-sub">Choose moods &amp; genres below or tap 🔀 to start a random flow.</div>
+                            <button type="button" class="yt-flow-placeholder-cta">🔀 Start Random Flow</button>
+                        </div>
+                    </div>
+                    <div class="yt-flow-now-playing-row">
+                        <span class="yt-flow-track-title" title="No track playing">Ready for your music flow…</span>
+                        <div class="yt-flow-track-actions">
+                            <button type="button" class="yt-flow-mini-btn yt-flow-fav-btn disabled" title="Save as favorite (❤️)">♡</button>
+                            <button type="button" class="yt-flow-mini-btn yt-flow-dislike-btn disabled" title="Block track locally in Flow &amp; skip (🚫 – not a YouTube dislike)">🚫</button>
+                            <a class="yt-flow-mini-btn yt-flow-ext-link disabled" href="#" target="_blank" rel="noopener noreferrer" title="Open video on YouTube">↗</a>
+                        </div>
+                    </div>
+                    <div class="yt-flow-toast-bar" role="status" aria-live="polite">
+                        <span class="yt-flow-toast-text"></span>
+                        <button type="button" class="yt-flow-toast-action-btn" style="display:none;"></button>
+                    </div>
+                    <div class="yt-flow-seek-row">
+                        <span class="yt-flow-time-current">00:00</span>
+                        <input type="range" class="yt-flow-seek-slider" min="0" max="1000" value="0" title="Video position (drag or click to seek)">
+                        <span class="yt-flow-time-total">00:00</span>
+                    </div>
+                    <div class="yt-flow-controls-bar">
+                        <div class="yt-flow-transport">
+                            <button type="button" class="yt-flow-ctrl-btn yt-flow-btn-stop" title="Stop">■</button>
+                            <button type="button" class="yt-flow-ctrl-btn yt-flow-btn-pause" title="Pause">⏸</button>
+                            <button type="button" class="yt-flow-ctrl-btn yt-flow-btn-prev" title="Previous track">⏮</button>
+                            <button type="button" class="yt-flow-ctrl-btn yt-flow-btn-play" title="Play / Start flow">▶</button>
+                            <button type="button" class="yt-flow-ctrl-btn yt-flow-btn-next" title="Next flow track">⏭</button>
+                        </div>
+                        <div class="yt-flow-volume-controls" title="Scroll mouse wheel for volume · Click speaker = Mute">
+                            <button type="button" class="yt-flow-vol-btn yt-flow-vol-down" title="Volume down (-5%)">−</button>
+                            <div class="yt-flow-vol-speaker-box" role="button" tabindex="0" title="Scroll mouse wheel for volume · Click = Mute">
+                                <span class="yt-flow-vol-icon">🔊</span>
+                                <span class="yt-flow-vol-pct-label">80%</span>
+                                <span class="yt-flow-vol-tooltip">80%</span>
+                            </div>
+                            <button type="button" class="yt-flow-vol-btn yt-flow-vol-up" title="Volume up (+5%)">+</button>
+                        </div>
+                    </div>
+                    <div class="yt-flow-options-scroll">
+                        <div class="yt-flow-section yt-flow-section-options is-open" data-section="options">
+                            <div class="yt-flow-section-header yt-flow-hdr-options">
+                                <button type="button" class="yt-flow-section-toggle" aria-expanded="true" title="Expand or collapse Flow Options">
+                                    <span class="yt-flow-chevron" aria-hidden="true">▸</span>
+                                    <span class="yt-flow-section-title">Flow Options</span>
+                                </button>
+                                <button type="button" class="yt-flow-status-dot status-ready" title="Flow ready – click to reload / shuffle" aria-label="Flow status and reload"></button>
+                                <div class="yt-flow-header-controls">
+                                    <button type="button" class="yt-flow-ai-filter-btn" title="AI Music: Allowed – click to block recognizable AI music">AI</button>
+                                    <button type="button" class="yt-flow-duration-btn is-filtered" title="Track length: Single tracks (1–10 min, long mixes blocked) – click to switch">≤10m</button>
+                                    <button type="button" class="yt-flow-complexity-btn" data-scope="all" title="Shuffle complexity: number of moods &amp; genres per 🔀 click (1–5)">1</button>
+                                    <button type="button" class="yt-flow-shuffle-btn" data-scope="all" title="Pick random mood(s) &amp; genre(s) and start flow">${shuffleSvg}</button>
+                                </div>
+                            </div>
+                            <div class="yt-flow-section-body">
+                                <div class="yt-flow-options-detail">
+                                    <div class="yt-flow-discovery-header">
+                                        <span>Discovery Mix</span>
+                                        <span class="yt-flow-discovery-value">75% New</span>
+                                    </div>
+                                    <div class="yt-flow-discovery-controls" title="Scroll mouse wheel, drag slider, or click − / + (5% steps)">
+                                        <button type="button" class="yt-flow-discovery-btn yt-flow-discovery-down" title="More favorites (−5%)" aria-label="Decrease discovery mix (−5%)">−</button>
+                                        <input type="range" class="yt-flow-discovery-slider" min="0" max="100" step="5" value="75" title="0% = Favorites only · 100% = New discoveries only · Mouse wheel supported">
+                                        <button type="button" class="yt-flow-discovery-btn yt-flow-discovery-up" title="More new discoveries (+5%)" aria-label="Increase discovery mix (+5%)">+</button>
+                                    </div>
+                                    <div class="yt-flow-discovery-labels">
+                                        <span>❤️ Favorites</span>
+                                        <span>Mix</span>
+                                        <span>✨ New</span>
+                                    </div>
+                                    <div class="yt-flow-duration-row">
+                                        <span class="yt-flow-duration-detail-label">Length: Single tracks (1–10 min)</span>
+                                        <button type="button" class="yt-flow-small-pill-btn yt-flow-duration-detail-btn" title="Switch track length filter (≤10 min / ≤6 min / All)">Switch</button>
+                                    </div>
+                                    <div class="yt-flow-ai-filter-row">
+                                        <span class="yt-flow-ai-detail-label">AI Music: Allowed</span>
+                                        <button type="button" class="yt-flow-small-pill-btn yt-flow-ai-detail-btn" title="Block or allow AI music">Block</button>
+                                    </div>
+                                    <div class="yt-flow-options-meta-row">
+                                        <span class="yt-flow-meta-summary">0 Favorites · 0 blocked</span>
+                                        <div class="yt-flow-options-btn-row">
+                                            <button type="button" class="yt-flow-small-pill-btn yt-flow-apply-now-btn primary" title="Apply selection now and load flow">Load Flow</button>
+                                            <button type="button" class="yt-flow-small-pill-btn yt-flow-open-lists-btn" title="Manage favorites and blocklist">❤️/🚫</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="yt-flow-section yt-flow-section-moods" data-section="moods">
+                            <div class="yt-flow-section-header yt-flow-hdr-moods">
+                                <button type="button" class="yt-flow-section-toggle" aria-expanded="false" title="Expand or collapse Moods &amp; Occasions">
+                                    <span class="yt-flow-chevron" aria-hidden="true">▸</span>
+                                    <span class="yt-flow-section-title">Moods &amp; Occasions</span>
+                                    <span class="yt-flow-count-badge yt-flow-moods-count"></span>
+                                </button>
+                                <div class="yt-flow-header-controls">
+                                    <button type="button" class="yt-flow-complexity-btn" data-scope="moods" title="Number of random moods per 🔀 click (1–5)">1</button>
+                                    <button type="button" class="yt-flow-shuffle-btn" data-scope="moods" title="Pick random mood(s) and start flow">${shuffleSvg}</button>
+                                </div>
+                            </div>
+                            <div class="yt-flow-section-body yt-flow-moods-list"></div>
+                        </div>
+                        <div class="yt-flow-section yt-flow-section-genres" data-section="genres">
+                            <div class="yt-flow-section-header yt-flow-hdr-genres">
+                                <button type="button" class="yt-flow-section-toggle" aria-expanded="false" title="Expand or collapse Genres">
+                                    <span class="yt-flow-chevron" aria-hidden="true">▸</span>
+                                    <span class="yt-flow-section-title">Genres</span>
+                                    <span class="yt-flow-count-badge yt-flow-genres-count"></span>
+                                </button>
+                                <div class="yt-flow-header-controls">
+                                    <button type="button" class="yt-flow-complexity-btn" data-scope="genres" title="Number of random genres per 🔀 click (1–5)">1</button>
+                                    <button type="button" class="yt-flow-shuffle-btn" data-scope="genres" title="Pick random genre(s) and start flow">${shuffleSvg}</button>
+                                </div>
+                            </div>
+                            <div class="yt-flow-section-body yt-flow-genres-list"></div>
                         </div>
                     </div>
                 </div>
@@ -4249,6 +4623,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="widget-name">${widgetName}</span>
                 <div class="widget-header-actions">
                     ${type === 'browser-slideshow' ? `<button type="button" class="browser-slideshow-expand-btn" data-action="browser-slideshow-toggle-expand" title="Toggle large view (Esc to shrink)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg></button>` : ''}
+                    ${type === 'yt-vmusic-flow' ? `<button type="button" class="yt-flow-embed-mode-btn mode-privat" data-embed-mode="privat" title="Switch player mode: 🔒 Privacy → ▶ YT Account → 📱 YT App" aria-label="Switch YouTube player mode">🔒 Privacy</button>` : ''}
                     <div class="menu-container">
                         <button class="menu-btn widget-menu-btn">☰</button>
                         <ul class="menu-dropdown">
@@ -4276,6 +4651,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <li data-action="yt-cid-clear-input">Clear Input &amp; Result</li>
                                 <li class="menu-separator"></li>
                                 <li data-action="yt-cid-clear-history" class="menu-item-danger">Clear History</li>` : ''}
+                            ${type === 'yt-vmusic-flow' ? `
+                                <li data-action="yt-flow-open-in-app">📱 Open Flow in YouTube / YT App</li>
+                                <li data-action="yt-flow-reload">🔄 Reload / Shuffle Flow Now</li>
+                                <li data-action="yt-flow-manage-lists">❤️ Manage Favorites &amp; 🚫 Blocklist</li>
+                                <li data-action="yt-flow-open-api-settings">🔑 Enter YouTube API Key</li>
+                                <li class="menu-separator"></li>
+                                <li data-action="yt-flow-clear-selection">☑ Reset Selection</li>
+                                <li data-action="yt-flow-clear-cache">🗑 Clear Search Cache</li>` : ''}
                             ${type === 'radio' ? `
                                 <li data-action="manage-radio-stations">Manage URLs in Current Tab</li>` : ''}
                             ${type === 'dice' ? `
@@ -4412,13 +4795,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                    (type === 'video-player' ? '#1c2430' :
                                    (type === 'youtube-rss' ? '#1d232f' :
                                    (type === 'youtube-channel-id' ? '#1f2633' :
+                                   (type === 'yt-vmusic-flow' ? '#b8352e' :
                                    (type === 'calendar' ? '#c88a36' :
                                    (type === 'calculator' ? '#2b2d35' :
                                    (type === 'quote-of-the-day' ? '#1a2837' :
                                    (type === 'wikipedia' ? '#0d4840' :
                                    (type === 'browser-slideshow' ? '#1f242d' :
                                    (type === 'notes' ? '#fdff70' :
-                                   (type === 'todo' ? '#b13939' : '#a9dbe4')))))))))))))));
+                                   (type === 'todo' ? '#b13939' : '#a9dbe4'))))))))))))))));
         colorInput.value = rgbToHex(widget.style.backgroundColor) || defaultWidgetColor;
         colorInput.addEventListener('input', (e) => {
             const opaqueColor = e.target.value;
@@ -4480,6 +4864,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (type === 'youtube-channel-id') {
             // Initialize the YouTube Channel-ID Finder Widget
             setupYouTubeChannelIdWidget(widget, options);
+        } else if (type === 'yt-vmusic-flow') {
+            // Initialize the YT-VMusic Flow Widget (YouTube Data API v3 + Flow Engine)
+            setupYouTubeFlowWidget(widget, options);
         } else if (type === 'radio') {
             // NEU: Initialisiert das Radio-Widget mit seiner Logik
             setupRadioWidget(widget, options);
@@ -12645,10 +13032,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         state.setFooterStatus = setFooterStatus;
 
-        const buildEmbedUrl = (videoId, showControls = true, startSeconds = 0) => {
+        const buildEmbedUrl = (videoId, showControls = true, startSeconds = 0, autoPlay = true) => {
             if (!videoId) return 'about:blank';
             const params = new URLSearchParams({
-                autoplay: '1',
+                autoplay: autoPlay ? '1' : '0',
                 playsinline: '1',
                 rel: '0',
                 modestbranding: '1',
@@ -12919,6 +13306,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 theaterIframeReady = false;
             }
             state.renderAllViews();
+        };
+
+        state.prepareForDomMove = () => {
+            if (state.theaterRefs || !playerPanel || !playerPanel.classList.contains('active') || !playerIframe || !playerIframe.src || playerIframe.src === 'about:blank') {
+                return null;
+            }
+            const activeItem = state.activeVideoKey
+                ? state.items.find(it => getYtVideoKey(it) === state.activeVideoKey)
+                : null;
+            if (!activeItem || !activeItem.videoId) return null;
+            return {
+                videoKey: state.activeVideoKey,
+                videoId: activeItem.videoId,
+                timeSec: Math.max(0, Math.floor(inlineCurrentTime || 0)),
+                wasPaused: Boolean(inlineIsPaused)
+            };
+        };
+
+        state.resumeAfterDomMove = (snap) => {
+            if (!snap || state.theaterRefs || !playerPanel || !playerPanel.classList.contains('active') || !playerIframe) return;
+            if (state.activeVideoKey !== snap.videoKey) return;
+            inlineIframeReady = false;
+            hasCurrentVideoPlayed = false;
+            inlineIsPaused = Boolean(snap.wasPaused);
+            updateInlinePlayPauseBtn();
+            syncIframeHandshakeAndVolume(playerIframe);
+            playerIframe.src = buildEmbedUrl(snap.videoId, false, snap.timeSec, !snap.wasPaused);
         };
 
         const formatYtDuration = (sec) => {
@@ -14617,6 +15031,2720 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updateInputClearVisibility();
         renderHistory();
+    }
+
+    // --- YT-VMUSIC FLOW WIDGET (YOUTUBE-VIDEO MUSIC FLOW PLAYER) ---
+    // Note: YT_FLOW_MOODS, YT_FLOW_GENRES, and storage constants are defined at the top before loadState().
+
+    function getYouTubeDataApiKey() {
+        return (localStorage.getItem('clavisYouTubeApiKey') || '').trim();
+    }
+
+    function openMainMenuForYouTubeApiKey() {
+        const panel = document.getElementById('main-menu-panel');
+        if (panel) {
+            closeAllMenus();
+            panel.style.display = 'block';
+            updateLocalStorageUsage();
+        }
+        const input = document.getElementById('youtube-api-key-input');
+        if (input) {
+            setTimeout(() => {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                input.focus();
+            }, 60);
+        }
+    }
+
+    function decodeYtFlowHtmlEntities(str) {
+        if (!str || typeof str !== 'string') return '';
+        const txt = document.createElement('textarea');
+        txt.innerHTML = str;
+        return txt.value;
+    }
+
+    function escapeYtFlowHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getYtFlowLibrary() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(YT_FLOW_LIBRARY_KEY) || '{}');
+            return {
+                favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter(x => x && x.videoId) : [],
+                blockedVideos: Array.isArray(parsed.blockedVideos) ? parsed.blockedVideos.filter(x => x && x.videoId) : [],
+                blockedChannels: Array.isArray(parsed.blockedChannels) ? parsed.blockedChannels.filter(x => x && x.channelId) : []
+            };
+        } catch (e) {
+            return { favorites: [], blockedVideos: [], blockedChannels: [] };
+        }
+    }
+
+    function saveYtFlowLibrary(lib) {
+        const clean = {
+            favorites: Array.isArray(lib.favorites) ? lib.favorites.slice(0, 300) : [],
+            blockedVideos: Array.isArray(lib.blockedVideos) ? lib.blockedVideos.slice(0, 500) : [],
+            blockedChannels: Array.isArray(lib.blockedChannels) ? lib.blockedChannels.slice(0, 300) : []
+        };
+        try {
+            localStorage.setItem(YT_FLOW_LIBRARY_KEY, JSON.stringify(clean));
+        } catch (e) {
+            console.error('Error saving clavisYtFlowLibrary:', e);
+        }
+        updateLocalStorageUsage();
+        document.querySelectorAll('.widget[data-widget-type="yt-vmusic-flow"]').forEach(w => {
+            if (w.ytFlowState && typeof w.ytFlowState.syncLibraryUI === 'function') {
+                w.ytFlowState.syncLibraryUI();
+            }
+        });
+    }
+
+    function getYtFlowCache() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(YT_FLOW_CACHE_KEY) || '{}');
+            return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveYtFlowCache(cacheObj) {
+        try {
+            const entries = Object.entries(cacheObj || {});
+            entries.sort((a, b) => ((b[1] && b[1].ts) || 0) - ((a[1] && a[1].ts) || 0));
+            const trimmed = Object.fromEntries(entries.slice(0, YT_FLOW_MAX_CACHE_BUCKETS));
+            localStorage.setItem(YT_FLOW_CACHE_KEY, JSON.stringify(trimmed));
+        } catch (e) {
+            // Clear cache if storage is tight
+            try { localStorage.removeItem(YT_FLOW_CACHE_KEY); } catch (err) {}
+        }
+    }
+
+    function shuffleYtFlowArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function parseIso8601YouTubeDuration(iso) {
+        if (!iso || typeof iso !== 'string') return null;
+        const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i.exec(iso.trim());
+        if (!match) return null;
+        const h = parseInt(match[1] || '0', 10);
+        const m = parseInt(match[2] || '0', 10);
+        const s = parseInt(match[3] || '0', 10);
+        return h * 3600 + m * 60 + s;
+    }
+
+    function detectSuspectedAiMusicTrack({ title = '', channelTitle = '', description = '', tags = [], containsSyntheticMedia = false, viewCount = null, isOfficialMusic = false } = {}) {
+        if (containsSyntheticMedia === true) return true;
+        const tagText = Array.isArray(tags) ? tags.join(' ') : '';
+        const combined = `${title} ${channelTitle} ${description} ${tagText}`.trim();
+        if (!combined) return false;
+        const aiBrandPattern = /\b(suno(\s*ai|\s*v\d[\d.]*)?|udio(\s*ai)?|riffusion|mubert|boomy|soundraw|beatoven|musicgen|stable\s*audio|aimusic|sonauto|aiva\s*ai|loudly\s*ai|producer\.ai|suno\.com|udio\.com)\b/i;
+        const aiEnPattern = /\b(ai[\s\-_]*(music|song|songs|track|tracks|beat|beats|cover|covers|remix|generated|band|singer|artist|vocal|vocals|composer|jazz|rock|pop|chill|lofi|blues|metal|soul|radio|sounds|tunes|records|vibes)|made\s+(with|by|using)\s+ai|created\s+(with|by|using)\s+ai|generated\s+(with|by|using)\s+ai|composed\s+(with|by|using)\s+ai|powered\s+by\s+ai|100%\s*ai|text[\s\-]*to[\s\-]*music|artificial\s+intelligence\s+music)\b/i;
+        const aiDePattern = /\b(ki[\s\-_]*(musik|song|songs|track|tracks|cover|remix|generiert\w*|erstellt\w*|komponiert\w*|band|künstler|beats|radio|sounds)|mit\s+ki\s+(erstellt|generiert|gemacht|komponiert)|künstliche\s+intelligenz[\s\-_]*(musik|song|songs))\b/i;
+        const aiHashPattern = /(^|[\s,.;:!?])#(ai|aimusic|aisong|aigenerated|aimusicvideo|aibeats|aicover|airemix|suno|sunoai|udio|udioai|kimusik|kisong|kigeneriert)\b/i;
+        if (aiBrandPattern.test(combined) || aiEnPattern.test(combined) || aiDePattern.test(combined) || aiHashPattern.test(combined)) {
+            return true;
+        }
+        // Detect common AI music factory descriptions (SEO templates or AI video generators)
+        if (!isOfficialMusic && description) {
+            const aiVisualPattern = /\b(midjourney|leonardo\.?ai|runway\s*(ml|gen)|kling\s*ai|pika\s*labs|hailuo\s*ai|ideogram|flux\s*ai)\b/i;
+            const isSmallOrMediumViews = (viewCount === null || viewCount < 200000);
+            if (aiVisualPattern.test(description) && isSmallOrMediumViews) {
+                return true;
+            }
+            let seoHits = 0;
+            if (/genre\s*&\s*mood/i.test(description)) seoHits += 1;
+            if (/\babout\s+the\s+track\b/i.test(description)) seoHits += 1;
+            if (/\bvibe\s*:/i.test(description)) seoHits += 1;
+            if (/\b(perfekt\s+f[üu]r|perfect\s+for|ideal\s+for|best\s+for)\s*:/i.test(description)) seoHits += 1;
+            if ((description.match(/•/g) || []).length >= 4) seoHits += 1;
+            if (seoHits >= 2 && isSmallOrMediumViews) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function isOfficialMusicTrack({ channelTitle = '', description = '' } = {}) {
+        if (/\bprovided\s+to\s+youtube\s+by\b/i.test(description || '')) return true;
+        if (/\s-\s*topic$/i.test((channelTitle || '').trim())) return true;
+        if (/vevo$/i.test((channelTitle || '').trim())) return true;
+        return false;
+    }
+
+    function isMajorHumanMusicTrack({ channelTitle = '', description = '' } = {}) {
+        if (/vevo$/i.test((channelTitle || '').trim())) return true;
+        if (/\bprovided\s+to\s+youtube\s+by\s+(universal|sony|warner|umg|emi|bmg|virgin|columbia|atlantic|def\s*jam|rca|island|polydor|capitol|interscope|parlophone|elektra|epic|arista|geffen|reprise|spinnin|kontor|armada|monstercat|beggars|sub\s*pop|ninja\s*tune|nuclear\s*blast|napalm|century\s*media|epitaph|domino|warp|matador|4ad|xl\s*recordings|decca|deutsche\s*grammophon|blue\s*note|motown|verve)/i.test(description || '')) {
+            return true;
+        }
+        return false;
+    }
+
+    function detectYouTubeShortTrack({ title = '', description = '', tags = [], durationSec = null, isOfficialMusic = false, embedWidth = null, embedHeight = null } = {}) {
+        // YouTube Shorts are at most 3 minutes (180s) long
+        if (typeof durationSec === 'number' && durationSec > 185) {
+            return false;
+        }
+        // Vertical videos (e.g. 9:16) up to 3 min are YouTube Shorts
+        if (!isOfficialMusic && Number.isFinite(embedWidth) && Number.isFinite(embedHeight) && embedWidth > 0 && embedHeight > 0 && embedHeight > embedWidth) {
+            return true;
+        }
+        const shortHashPattern = /(^|[\s,.;:!?()[\]/|])#(shorts?|ytshorts|youtubeshorts|shortfeed|shortsvideo|musicshorts?|shortmusic)\b/i;
+        if (shortHashPattern.test(title || '') || shortHashPattern.test(description || '')) {
+            return true;
+        }
+        if (Array.isArray(tags) && tags.some(tag => /^#?(shorts?|yt\s*shorts?|youtube\s*shorts?|shortsvideo|shortfeed|music\s*shorts?)$/i.test(String(tag || '').trim()))) {
+            return true;
+        }
+        return false;
+    }
+
+    function interleaveYtFlowArtists(tracks, previousChannelKey = '') {
+        const pool = [...tracks];
+        const result = [];
+        let lastCh = previousChannelKey || '';
+        while (pool.length > 0) {
+            let pickIdx = 0;
+            if (lastCh) {
+                const diffIdx = pool.findIndex(t => {
+                    const ch = (t.channelId || t.channelTitle || '').toLowerCase();
+                    return ch && ch !== lastCh;
+                });
+                if (diffIdx !== -1) pickIdx = diffIdx;
+            }
+            const [picked] = pool.splice(pickIdx, 1);
+            result.push(picked);
+            lastCh = (picked.channelId || picked.channelTitle || '').toLowerCase();
+        }
+        return result;
+    }
+
+    // Orders mood/genre pairs so consecutive pairs cover distinct moods AND genres whenever possible
+    function orderBucketsForDiversity(buckets) {
+        const pool = shuffleYtFlowArray(buckets);
+        const ordered = [];
+        while (pool.length > 0) {
+            const recent = ordered.slice(-2);
+            const recentMoods = new Set(recent.map(b => b.moodId).filter(Boolean));
+            const recentGenres = new Set(recent.map(b => b.genreId).filter(Boolean));
+            let bestIdx = 0;
+            let bestScore = -1;
+            for (let i = 0; i < pool.length; i++) {
+                const b = pool[i];
+                let score = 0;
+                if (!b.moodId || !recentMoods.has(b.moodId)) score += 2;
+                if (!b.genreId || !recentGenres.has(b.genreId)) score += 2;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestIdx = i;
+                    if (score === 4) break;
+                }
+            }
+            ordered.push(pool.splice(bestIdx, 1)[0]);
+        }
+        return ordered;
+    }
+
+    window.refreshAllYtFlowApiStatus = function() {
+        document.querySelectorAll('.widget[data-widget-type="yt-vmusic-flow"]').forEach(w => {
+            if (w.ytFlowState && typeof w.ytFlowState.refreshApiStatus === 'function') {
+                w.ytFlowState.refreshApiStatus();
+            }
+        });
+    };
+
+    function openYtFlowLibraryModal(widget, initialTab = 'favorites') {
+        const existing = document.querySelector('.yt-flow-modal-overlay');
+        if (existing) existing.remove();
+
+        let activeTab = initialTab === 'blocked' ? 'blocked' : 'favorites';
+        const overlay = document.createElement('div');
+        overlay.className = 'yt-flow-modal-overlay';
+        overlay.innerHTML = `
+            <div class="yt-flow-modal-box" role="dialog" aria-modal="true" aria-label="YT-VMusic Flow Favorites and Blocklist">
+                <div class="yt-flow-modal-header">
+                    <h3>🎵 YT-VMusic Flow – Lists</h3>
+                    <button type="button" class="yt-flow-modal-close" title="Close" aria-label="Close">×</button>
+                </div>
+                <div class="yt-flow-modal-tabs">
+                    <button type="button" class="yt-flow-modal-tab" data-tab="favorites">❤️ Favorites</button>
+                    <button type="button" class="yt-flow-modal-tab" data-tab="blocked">🚫 Blocklist</button>
+                </div>
+                <div class="yt-flow-modal-body"></div>
+                <div class="yt-flow-modal-footer">
+                    <button type="button" class="yt-flow-modal-btn danger yt-flow-modal-clear-tab">Clear Current List</button>
+                    <button type="button" class="yt-flow-modal-btn yt-flow-modal-ok">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        const bodyEl = overlay.querySelector('.yt-flow-modal-body');
+        const tabBtns = overlay.querySelectorAll('.yt-flow-modal-tab');
+        const clearBtn = overlay.querySelector('.yt-flow-modal-clear-tab');
+
+        const closeModal = () => {
+            document.removeEventListener('keydown', onEsc);
+            overlay.remove();
+        };
+        const onEsc = (e) => {
+            if (e.key === 'Escape') closeModal();
+        };
+        document.addEventListener('keydown', onEsc);
+
+        const renderModal = () => {
+            const lib = getYtFlowLibrary();
+            tabBtns.forEach(btn => {
+                const isThis = btn.dataset.tab === activeTab;
+                btn.classList.toggle('active', isThis);
+                if (btn.dataset.tab === 'favorites') {
+                    btn.textContent = `❤️ Favorites (${lib.favorites.length})`;
+                } else {
+                    const totalBlocked = lib.blockedVideos.length + lib.blockedChannels.length;
+                    btn.textContent = `🚫 Blocklist (${totalBlocked})`;
+                }
+            });
+
+            bodyEl.innerHTML = '';
+            if (activeTab === 'favorites') {
+                clearBtn.textContent = 'Remove All Favorites';
+                clearBtn.style.display = lib.favorites.length > 0 ? '' : 'none';
+                if (lib.favorites.length === 0) {
+                    bodyEl.innerHTML = '<div class="yt-flow-modal-empty">No favorites saved yet. Click the heart (♡) while playing to bookmark songs in your flow.</div>';
+                    return;
+                }
+                lib.favorites.forEach(track => {
+                    const row = document.createElement('div');
+                    row.className = 'yt-flow-modal-item';
+                    row.innerHTML = `
+                        <div class="yt-flow-modal-item-info">
+                            <div class="yt-flow-modal-item-title" title="${escapeYtFlowHtml(track.title)}">${escapeYtFlowHtml(track.title)}</div>
+                            <div class="yt-flow-modal-item-sub">${escapeYtFlowHtml(track.channelTitle || 'YouTube')}</div>
+                        </div>
+                        <div class="yt-flow-modal-item-actions">
+                            <button type="button" class="yt-flow-modal-btn yt-flow-modal-play" title="Play now">▶</button>
+                            <button type="button" class="yt-flow-modal-btn yt-flow-modal-copy" title="Copy title to clipboard" aria-label="Copy title to clipboard">📋</button>
+                            <button type="button" class="yt-flow-modal-btn danger yt-flow-modal-del" title="Remove from favorites">🗑</button>
+                        </div>
+                    `;
+                    row.querySelector('.yt-flow-modal-play').addEventListener('click', () => {
+                        if (widget && widget.ytFlowState && typeof widget.ytFlowState.playDirectTrack === 'function') {
+                            widget.ytFlowState.playDirectTrack(track);
+                        }
+                        closeModal();
+                    });
+                    const copyBtn = row.querySelector('.yt-flow-modal-copy');
+                    if (copyBtn) {
+                        let copyFeedbackTimer = null;
+                        copyBtn.addEventListener('click', () => {
+                            const textToCopy = (track.title || track.channelTitle || track.videoId || '').trim();
+                            if (!textToCopy) return;
+                            const showCopiedFeedback = () => {
+                                clearTimeout(copyFeedbackTimer);
+                                copyBtn.textContent = '✓';
+                                copyBtn.classList.add('copied');
+                                copyBtn.title = 'Copied to clipboard!';
+                                copyFeedbackTimer = setTimeout(() => {
+                                    copyBtn.textContent = '📋';
+                                    copyBtn.classList.remove('copied');
+                                    copyBtn.title = 'Copy title to clipboard';
+                                }, 1500);
+                            };
+                            const fallbackCopy = () => {
+                                try {
+                                    const ta = document.createElement('textarea');
+                                    ta.value = textToCopy;
+                                    ta.setAttribute('readonly', '');
+                                    ta.style.position = 'fixed';
+                                    ta.style.opacity = '0';
+                                    document.body.appendChild(ta);
+                                    ta.select();
+                                    const ok = document.execCommand('copy');
+                                    ta.remove();
+                                    if (ok) showCopiedFeedback();
+                                } catch (e) {}
+                            };
+                            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                                navigator.clipboard.writeText(textToCopy).then(showCopiedFeedback).catch(fallbackCopy);
+                            } else {
+                                fallbackCopy();
+                            }
+                        });
+                    }
+                    row.querySelector('.yt-flow-modal-del').addEventListener('click', () => {
+                        const fresh = getYtFlowLibrary();
+                        fresh.favorites = fresh.favorites.filter(f => f.videoId !== track.videoId);
+                        saveYtFlowLibrary(fresh);
+                        renderModal();
+                    });
+                    bodyEl.appendChild(row);
+                });
+            } else {
+                const totalBlocked = lib.blockedVideos.length + lib.blockedChannels.length;
+                clearBtn.textContent = 'Clear Blocklist';
+                clearBtn.style.display = totalBlocked > 0 ? '' : 'none';
+                if (totalBlocked === 0) {
+                    bodyEl.innerHTML = '<div class="yt-flow-modal-empty">No tracks or channels blocked. Click 🚫 while playing to permanently exclude songs locally from your flow (not a YouTube dislike).</div>';
+                    return;
+                }
+                lib.blockedChannels.forEach(ch => {
+                    const row = document.createElement('div');
+                    row.className = 'yt-flow-modal-item';
+                    row.innerHTML = `
+                        <div class="yt-flow-modal-item-info">
+                            <div class="yt-flow-modal-item-title">🚫 Channel: ${escapeYtFlowHtml(ch.channelTitle || ch.channelId)}</div>
+                            <div class="yt-flow-modal-item-sub">All videos from this channel are skipped</div>
+                        </div>
+                        <div class="yt-flow-modal-item-actions">
+                            <button type="button" class="yt-flow-modal-btn yt-flow-modal-unblock">Unblock</button>
+                        </div>
+                    `;
+                    row.querySelector('.yt-flow-modal-unblock').addEventListener('click', () => {
+                        const fresh = getYtFlowLibrary();
+                        fresh.blockedChannels = fresh.blockedChannels.filter(c => c.channelId !== ch.channelId);
+                        saveYtFlowLibrary(fresh);
+                        renderModal();
+                    });
+                    bodyEl.appendChild(row);
+                });
+                lib.blockedVideos.forEach(vid => {
+                    const row = document.createElement('div');
+                    row.className = 'yt-flow-modal-item';
+                    row.innerHTML = `
+                        <div class="yt-flow-modal-item-info">
+                            <div class="yt-flow-modal-item-title" title="${escapeYtFlowHtml(vid.title)}">🚫 ${escapeYtFlowHtml(vid.title || vid.videoId)}</div>
+                            <div class="yt-flow-modal-item-sub">${escapeYtFlowHtml(vid.channelTitle || 'Blocked track')}</div>
+                        </div>
+                        <div class="yt-flow-modal-item-actions">
+                            <button type="button" class="yt-flow-modal-btn yt-flow-modal-unblock">Unblock</button>
+                        </div>
+                    `;
+                    row.querySelector('.yt-flow-modal-unblock').addEventListener('click', () => {
+                        const fresh = getYtFlowLibrary();
+                        fresh.blockedVideos = fresh.blockedVideos.filter(v => v.videoId !== vid.videoId);
+                        saveYtFlowLibrary(fresh);
+                        renderModal();
+                    });
+                    bodyEl.appendChild(row);
+                });
+            }
+        };
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTab = btn.dataset.tab;
+                renderModal();
+            });
+        });
+
+        clearBtn.addEventListener('click', () => {
+            const lib = getYtFlowLibrary();
+            if (activeTab === 'favorites') {
+                if (!confirm('Really remove all saved favorites?')) return;
+                lib.favorites = [];
+            } else {
+                if (!confirm('Really unblock all blocked tracks and channels?')) return;
+                lib.blockedVideos = [];
+                lib.blockedChannels = [];
+            }
+            saveYtFlowLibrary(lib);
+            renderModal();
+        });
+
+        overlay.querySelector('.yt-flow-modal-close').addEventListener('click', closeModal);
+        overlay.querySelector('.yt-flow-modal-ok').addEventListener('click', closeModal);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModal();
+        });
+
+        renderModal();
+    }
+
+    function setupYouTubeFlowWidget(widget, options = {}) {
+        const embedModeBtn = widget.querySelector('.yt-flow-embed-mode-btn');
+        const iframeEl = widget.querySelector('.yt-flow-iframe');
+        const placeholderEl = widget.querySelector('.yt-flow-video-placeholder');
+        const placeholderIconEl = widget.querySelector('.yt-flow-placeholder-icon');
+        const placeholderTitleEl = widget.querySelector('.yt-flow-placeholder-title');
+        const placeholderSubEl = widget.querySelector('.yt-flow-placeholder-sub');
+        const placeholderCtaEl = widget.querySelector('.yt-flow-placeholder-cta');
+
+        const trackTitleEl = widget.querySelector('.yt-flow-track-title');
+        const favBtn = widget.querySelector('.yt-flow-fav-btn');
+        const dislikeBtn = widget.querySelector('.yt-flow-dislike-btn');
+        const extLinkEl = widget.querySelector('.yt-flow-ext-link');
+
+        const toastBarEl = widget.querySelector('.yt-flow-toast-bar');
+        const toastTextEl = widget.querySelector('.yt-flow-toast-text');
+        const toastActionBtn = widget.querySelector('.yt-flow-toast-action-btn');
+
+        const timeCurrentEl = widget.querySelector('.yt-flow-time-current');
+        const timeTotalEl = widget.querySelector('.yt-flow-time-total');
+        const seekSlider = widget.querySelector('.yt-flow-seek-slider');
+
+        const stopBtn = widget.querySelector('.yt-flow-btn-stop');
+        const pauseBtn = widget.querySelector('.yt-flow-btn-pause');
+        const prevBtn = widget.querySelector('.yt-flow-btn-prev');
+        const playBtn = widget.querySelector('.yt-flow-btn-play');
+        const nextBtn = widget.querySelector('.yt-flow-btn-next');
+        const volumeWrap = widget.querySelector('.yt-flow-volume-controls');
+
+        const statusDotBtn = widget.querySelector('.yt-flow-status-dot');
+        const aiFilterBtn = widget.querySelector('.yt-flow-ai-filter-btn');
+        const aiDetailLabel = widget.querySelector('.yt-flow-ai-detail-label');
+        const aiDetailBtn = widget.querySelector('.yt-flow-ai-detail-btn');
+        const durationBtn = widget.querySelector('.yt-flow-duration-btn');
+        const durationDetailLabel = widget.querySelector('.yt-flow-duration-detail-label');
+        const durationDetailBtn = widget.querySelector('.yt-flow-duration-detail-btn');
+        const discoveryControlsWrap = widget.querySelector('.yt-flow-discovery-controls');
+        const discoveryDownBtn = widget.querySelector('.yt-flow-discovery-down');
+        const discoveryUpBtn = widget.querySelector('.yt-flow-discovery-up');
+        const discoverySlider = widget.querySelector('.yt-flow-discovery-slider');
+        const discoveryValueEl = widget.querySelector('.yt-flow-discovery-value');
+        const metaSummaryEl = widget.querySelector('.yt-flow-meta-summary');
+        const applyNowBtn = widget.querySelector('.yt-flow-apply-now-btn');
+        const openListsBtn = widget.querySelector('.yt-flow-open-lists-btn');
+
+        const moodsListEl = widget.querySelector('.yt-flow-moods-list');
+        const genresListEl = widget.querySelector('.yt-flow-genres-list');
+        const moodsCountBadge = widget.querySelector('.yt-flow-moods-count');
+        const genresCountBadge = widget.querySelector('.yt-flow-genres-count');
+
+        const complexityBtns = widget.querySelectorAll('.yt-flow-complexity-btn');
+        const shuffleBtns = widget.querySelectorAll('.yt-flow-shuffle-btn');
+        const sections = widget.querySelectorAll('.yt-flow-section');
+
+        const saved = options.ytFlowData || {};
+        const validMoodIds = new Set(YT_FLOW_MOODS.map(m => m.id));
+        const validGenreIds = new Set(YT_FLOW_GENRES.map(g => g.id));
+        const clampComplexity = (v) => {
+            const n = parseInt(v, 10);
+            return (Number.isFinite(n) && n >= 1 && n <= 5) ? n : 1;
+        };
+
+        const initialEmbedMode = (saved.embedMode === 'konto' || saved.embedMode === 'yt-app' || saved.embedMode === 'privat')
+            ? saved.embedMode
+            : (saved.useStandardEmbed ? 'konto' : 'privat');
+
+        const state = {
+            selectedMoods: Array.isArray(saved.selectedMoods) ? saved.selectedMoods.filter(id => validMoodIds.has(id)) : [],
+            selectedGenres: Array.isArray(saved.selectedGenres) ? saved.selectedGenres.filter(id => validGenreIds.has(id)) : [],
+            complexityAll: clampComplexity(saved.complexityAll),
+            complexityMoods: clampComplexity(saved.complexityMoods),
+            complexityGenres: clampComplexity(saved.complexityGenres),
+            discoveryRatio: (typeof saved.discoveryRatio === 'number' && !isNaN(saved.discoveryRatio))
+                ? Math.max(0, Math.min(100, Math.round(saved.discoveryRatio)))
+                : 75,
+            maxDurationMode: (saved.maxDurationMode === '6m' || saved.maxDurationMode === 'all') ? saved.maxDurationMode : '10m',
+            blockAiMusic: Boolean(saved.blockAiMusic),
+            embedMode: initialEmbedMode,
+            useStandardEmbed: initialEmbedMode === 'konto',
+            volume: (typeof saved.volume === 'number' && !isNaN(saved.volume))
+                ? Math.max(0, Math.min(100, Math.round(saved.volume)))
+                : 80,
+            muted: Boolean(saved.muted),
+            // Runtime state
+            currentTrack: null,
+            queue: [],
+            history: [],
+            historyIndex: -1,
+            pendingBuckets: [],
+            bucketCursor: 0,
+            pageTokens: {},
+            selectionDirty: false,
+            isLoading: false,
+            isPlaying: false,
+            isPaused: false,
+            lastError: '',
+            reloadFlow: null,
+            openFlowInYouTubeApp: null,
+            clearSelection: null,
+            clearSearchCache: null,
+            openLibraryModal: null,
+            playDirectTrack: null,
+            syncLibraryUI: null,
+            refreshApiStatus: null,
+            cleanup: null,
+            getSerializableState: () => ({
+                selectedMoods: [...state.selectedMoods],
+                selectedGenres: [...state.selectedGenres],
+                complexityAll: state.complexityAll,
+                complexityMoods: state.complexityMoods,
+                complexityGenres: state.complexityGenres,
+                discoveryRatio: state.discoveryRatio,
+                maxDurationMode: state.maxDurationMode,
+                blockAiMusic: state.blockAiMusic,
+                embedMode: state.embedMode,
+                useStandardEmbed: state.embedMode === 'konto',
+                volume: state.volume,
+                muted: state.muted
+            })
+        };
+        widget.ytFlowState = state;
+
+        let currentTimeSec = 0;
+        let durationSec = 0;
+        let isSeeking = false;
+        let currentPlayId = 0;
+        let hasCurrentVideoPlayed = false;
+        let endedHandledForPlayId = -1;
+        let prevReportedTimeSec = -1;
+        let lastTimeUpdateAt = 0;
+        let lastManualSeekAt = 0;
+        let lastManualSeekTargetSec = -1;
+        let consecutiveEmbedErrors = 0;
+        let iframePlayerReady = false;
+        let activeIframeHost = '';
+        let awaitingVideoId = '';
+        let loadedIframeVideoId = '';
+        let lastLoadCommandAt = 0;
+        let lastLoadStartSec = 0;
+        let playNudgeSentForPlayId = -1;
+        let autoAdvanceTimer = null;
+        let endStallTimer = null;
+        let toastTimer = null;
+        let volumeTooltipTimer = null;
+        let volumeSaveTimer = null;
+        let stateSaveTimer = null;
+        const iframeSyncTimers = new Set();
+        const sessionUnplayableIds = new Set();
+        const sessionPlayedIds = new Set();
+
+        const scheduleSave = (delayMs = 250) => {
+            markAsDirty();
+            clearTimeout(stateSaveTimer);
+            stateSaveTimer = setTimeout(() => {
+                saveState();
+            }, delayMs);
+        };
+
+        const clearEndStallTimer = () => {
+            if (endStallTimer) {
+                clearTimeout(endStallTimer);
+                endStallTimer = null;
+            }
+        };
+
+        const clearAutoAdvance = () => {
+            clearEndStallTimer();
+            if (autoAdvanceTimer) {
+                clearTimeout(autoAdvanceTimer);
+                autoAdvanceTimer = null;
+            }
+        };
+
+        const clearIframeSyncTimers = () => {
+            iframeSyncTimers.forEach(t => clearTimeout(t));
+            iframeSyncTimers.clear();
+        };
+
+        const showToast = (msg, { durationMs = 3600, actionLabel = '', onAction = null } = {}) => {
+            if (!toastBarEl || !toastTextEl) return;
+            clearTimeout(toastTimer);
+            if (!msg) {
+                toastBarEl.classList.remove('visible');
+                return;
+            }
+            toastTextEl.textContent = msg;
+            toastTextEl.title = msg;
+            if (toastActionBtn) {
+                if (actionLabel && typeof onAction === 'function') {
+                    toastActionBtn.textContent = actionLabel;
+                    toastActionBtn.style.display = '';
+                    toastActionBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        onAction();
+                        toastBarEl.classList.remove('visible');
+                    };
+                } else {
+                    toastActionBtn.style.display = 'none';
+                    toastActionBtn.onclick = null;
+                }
+            }
+            toastBarEl.classList.add('visible');
+            if (durationMs > 0) {
+                toastTimer = setTimeout(() => {
+                    toastBarEl.classList.remove('visible');
+                }, durationMs);
+            }
+        };
+
+        const formatTime = (sec) => {
+            if (!Number.isFinite(sec) || sec < 0) return '00:00';
+            const total = Math.floor(sec);
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = total % 60;
+            if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        };
+
+        const updateSeekUI = () => {
+            if (timeCurrentEl) timeCurrentEl.textContent = formatTime(currentTimeSec);
+            if (timeTotalEl) timeTotalEl.textContent = formatTime(durationSec);
+            if (seekSlider && !isSeeking) {
+                const ratio = durationSec > 0 ? Math.max(0, Math.min(1, currentTimeSec / durationSec)) : 0;
+                seekSlider.value = String(Math.round(ratio * 1000));
+            }
+        };
+
+        const updateTransportUI = () => {
+            if (playBtn) playBtn.classList.toggle('is-playing', state.isPlaying && !state.isPaused);
+            if (pauseBtn) pauseBtn.classList.toggle('is-paused', state.isPaused && Boolean(state.currentTrack));
+        };
+
+        const updateStatusDot = () => {
+            if (!statusDotBtn) return;
+            statusDotBtn.classList.remove('status-ready', 'status-pending', 'status-loading', 'status-error');
+            const apiKey = getYouTubeDataApiKey();
+            const lib = getYtFlowLibrary();
+            const needsApiKey = !apiKey && !(state.discoveryRatio === 0 && lib.favorites.length > 0);
+
+            if (state.isLoading) {
+                statusDotBtn.classList.add('status-loading');
+                statusDotBtn.title = 'Loading music flow via YouTube Data API v3…';
+            } else if (state.lastError) {
+                statusDotBtn.classList.add('status-error');
+                statusDotBtn.title = `${state.lastError} – click to reload`;
+            } else if (needsApiKey) {
+                statusDotBtn.classList.add('status-error');
+                statusDotBtn.title = 'YouTube Data API v3 key missing – click to enter in Menu Options';
+            } else if (state.selectionDirty) {
+                statusDotBtn.classList.add('status-pending');
+                statusDotBtn.title = 'New selection chosen – click to load the updated flow';
+            } else {
+                statusDotBtn.classList.add('status-ready');
+                statusDotBtn.title = 'Flow up to date & ready – click to reload / shuffle';
+            }
+        };
+
+        const getFlowAppQueueTracks = (maxCount = 50) => {
+            const lib = getYtFlowLibrary();
+            const tracks = [];
+            const seenIds = new Set();
+            const pushIfValid = (t) => {
+                if (!t || !t.videoId || seenIds.has(t.videoId)) return;
+                if (isTrackBlocked(t, lib)) return;
+                seenIds.add(t.videoId);
+                tracks.push(t);
+            };
+            pushIfValid(state.currentTrack);
+            for (let i = 0; i < state.queue.length && tracks.length < maxCount; i++) {
+                pushIfValid(state.queue[i]);
+            }
+            return tracks.slice(0, maxCount);
+        };
+
+        const buildYouTubeAppQueueUrl = (tracks) => {
+            if (!Array.isArray(tracks) || tracks.length === 0) return '';
+            const ids = tracks.map(t => t.videoId).filter(Boolean).slice(0, 50);
+            if (ids.length === 0) return '';
+            if (ids.length === 1) {
+                return `https://www.youtube.com/watch?v=${encodeURIComponent(ids[0])}`;
+            }
+            return `https://www.youtube.com/watch_videos?video_ids=${ids.map(id => encodeURIComponent(id)).join(',')}`;
+        };
+
+        const openUrlExternally = (url) => {
+            if (!url) return false;
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIos) {
+                // Temporary anchor click reliably triggers Universal Links into the native YouTube app on iOS/iPadOS
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                return true;
+            }
+            const opened = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!opened) {
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+            return true;
+        };
+
+        const openCurrentFlowInYouTubeApp = () => {
+            const tracks = getFlowAppQueueTracks(50);
+            if (tracks.length === 0) {
+                const apiKey = getYouTubeDataApiKey();
+                const lib = getYtFlowLibrary();
+                if (!apiKey && !(state.discoveryRatio === 0 && lib.favorites.length > 0)) {
+                    openMainMenuForYouTubeApiKey();
+                    return;
+                }
+                showToast('Loading your flow first – then you can launch it in the YT App…', { durationMs: 3200 });
+                if (state.selectedMoods.length + state.selectedGenres.length > 0 || state.discoveryRatio === 0) {
+                    reloadFlow({ forceFresh: false, autoPlay: true });
+                } else {
+                    runScopeShuffle('all');
+                }
+                return;
+            }
+
+            // Pause local embedded player if currently playing so audio does not overlap
+            if (iframeEl && iframeEl.src && iframeEl.src !== 'about:blank' && state.isPlaying && !state.isPaused) {
+                clearEndStallTimer();
+                sendPlayerCommand('pauseVideo', []);
+                state.isPaused = true;
+                updateTransportUI();
+            }
+
+            const appUrl = buildYouTubeAppQueueUrl(tracks);
+            openUrlExternally(appUrl);
+            showToast(
+                tracks.length > 1
+                    ? `📱 Flow (${tracks.length} tracks) sent to YouTube / YT App!`
+                    : '📱 Track sent to YouTube / YT App!',
+                { durationMs: 3400 }
+            );
+        };
+        state.openFlowInYouTubeApp = openCurrentFlowInYouTubeApp;
+
+        const updatePlaceholderUI = () => {
+            if (!placeholderEl) return;
+            const isAppMode = state.embedMode === 'yt-app';
+            if (state.currentTrack && !isAppMode) {
+                placeholderEl.classList.add('hidden');
+                return;
+            }
+            placeholderEl.classList.remove('hidden');
+            if (placeholderCtaEl) {
+                placeholderCtaEl.classList.remove('needs-key', 'yt-app-ready');
+            }
+            const apiKey = getYouTubeDataApiKey();
+            const lib = getYtFlowLibrary();
+            if (!apiKey && !(state.discoveryRatio === 0 && lib.favorites.length > 0)) {
+                placeholderIconEl.textContent = '🔑';
+                placeholderTitleEl.textContent = 'YouTube API Key Required';
+                placeholderSubEl.textContent = 'Enter your free YouTube Data API v3 key in Menu Options to start the flow.';
+                placeholderCtaEl.textContent = '🔑 Enter in Menu Options';
+                placeholderCtaEl.classList.add('needs-key');
+            } else if (state.isLoading) {
+                placeholderIconEl.textContent = '⏳';
+                placeholderTitleEl.textContent = 'Loading your music flow…';
+                placeholderSubEl.textContent = isAppMode
+                    ? 'Building your flow queue for the YouTube app.'
+                    : 'Searching matching music videos for your selection.';
+                placeholderCtaEl.textContent = 'Loading…';
+            } else if (isAppMode) {
+                const appTracks = getFlowAppQueueTracks(50);
+                if (appTracks.length > 0 && !state.selectionDirty) {
+                    const count = appTracks.length;
+                    placeholderIconEl.textContent = '📱';
+                    placeholderTitleEl.textContent = `YT App Flow Ready (${count} ${count === 1 ? 'track' : 'tracks'})`;
+                    placeholderSubEl.textContent = 'Opens your entire flow queue in the YouTube app (ad-free & background audio with YT Premium).';
+                    placeholderCtaEl.textContent = `▶ Launch in YT App (${count})`;
+                    placeholderCtaEl.classList.add('yt-app-ready');
+                } else {
+                    const totalSel = state.selectedMoods.length + state.selectedGenres.length;
+                    placeholderIconEl.textContent = '📱';
+                    placeholderTitleEl.textContent = state.selectionDirty ? 'New Selection for YT App' : 'YT App Mode Active';
+                    placeholderSubEl.textContent = totalSel > 0
+                        ? `${totalSel} ${totalSel === 1 ? 'filter' : 'filters'} active – load the flow queue (up to 50 tracks) for the YouTube app first.`
+                        : 'Choose moods/genres or start with 🔀 – then open your flow directly in the YouTube app.';
+                    placeholderCtaEl.textContent = totalSel > 0 ? '🔄 Load Flow for YT App' : '🔀 Load Random Flow';
+                }
+            } else {
+                const totalSel = state.selectedMoods.length + state.selectedGenres.length;
+                placeholderIconEl.textContent = '🎵';
+                placeholderTitleEl.textContent = 'YT-VMusic Flow Ready';
+                placeholderSubEl.textContent = totalSel > 0
+                    ? `${totalSel} ${totalSel === 1 ? 'filter' : 'filters'} active – click ▶ or the green/amber status dot to start.`
+                    : 'Expand Moods or Genres or click 🔀 to start a random flow.';
+                placeholderCtaEl.textContent = totalSel > 0 ? '▶ Start Flow' : '🔀 Start Random Flow';
+            }
+        };
+
+        const syncEmbedModeUI = () => {
+            state.useStandardEmbed = state.embedMode === 'konto';
+            if (!embedModeBtn) return;
+            embedModeBtn.classList.remove('mode-privat', 'mode-konto', 'mode-yt-app');
+            embedModeBtn.dataset.embedMode = state.embedMode;
+            if (state.embedMode === 'konto') {
+                embedModeBtn.classList.add('mode-konto');
+                embedModeBtn.textContent = '▶ YT Account';
+                embedModeBtn.title = 'Mode: YT Account / Premium (youtube.com – ad-free with subscription on PC/Android). Click for 📱 YT App';
+            } else if (state.embedMode === 'yt-app') {
+                embedModeBtn.classList.add('mode-yt-app');
+                embedModeBtn.textContent = '📱 YT App';
+                embedModeBtn.title = 'Mode: YT App – opens the entire flow queue (up to 50 tracks) in the YouTube app (background playback & YT Premium on Android/iOS). Click for 🔒 Privacy';
+            } else {
+                embedModeBtn.classList.add('mode-privat');
+                embedModeBtn.textContent = '🔒 Privacy';
+                embedModeBtn.title = 'Mode: Privacy-enhanced (youtube-nocookie.com). Click for ▶ YT Account';
+            }
+        };
+
+        const syncTrackActionUI = () => {
+            const track = state.currentTrack;
+            const lib = getYtFlowLibrary();
+            if (metaSummaryEl) {
+                metaSummaryEl.textContent = `${lib.favorites.length} ❤️ · ${lib.blockedVideos.length + lib.blockedChannels.length} 🚫 · ${state.queue.length} in queue`;
+            }
+            if (!track) {
+                if (trackTitleEl) {
+                    trackTitleEl.textContent = 'Ready for your music flow…';
+                    trackTitleEl.title = 'No track playing';
+                }
+                if (favBtn) {
+                    favBtn.textContent = '♡';
+                    favBtn.classList.remove('is-fav');
+                    favBtn.classList.add('disabled');
+                }
+                if (dislikeBtn) dislikeBtn.classList.add('disabled');
+                if (extLinkEl) {
+                    extLinkEl.href = '#';
+                    extLinkEl.classList.add('disabled');
+                }
+                return;
+            }
+            const label = track.channelTitle ? `${track.title} — ${track.channelTitle}` : track.title;
+            if (trackTitleEl) {
+                trackTitleEl.textContent = label;
+                trackTitleEl.title = track.bucketLabel ? `${label} [${track.bucketLabel}]` : label;
+            }
+            const isFav = lib.favorites.some(f => f.videoId === track.videoId);
+            if (favBtn) {
+                favBtn.textContent = isFav ? '❤️' : '♡';
+                favBtn.classList.toggle('is-fav', isFav);
+                favBtn.classList.remove('disabled');
+                favBtn.title = isFav ? 'Remove from favorites' : 'Save as favorite (❤️)';
+            }
+            if (dislikeBtn) dislikeBtn.classList.remove('disabled');
+            if (extLinkEl) {
+                extLinkEl.href = `https://www.youtube.com/watch?v=${encodeURIComponent(track.videoId)}`;
+                extLinkEl.classList.remove('disabled');
+            }
+        };
+        state.syncLibraryUI = () => {
+            syncTrackActionUI();
+            updateStatusDot();
+            updatePlaceholderUI();
+        };
+
+        const syncSelectionBadgesAndCheckboxes = () => {
+            const moodSet = new Set(state.selectedMoods);
+            const genreSet = new Set(state.selectedGenres);
+
+            if (moodsListEl) {
+                moodsListEl.querySelectorAll('.yt-flow-item-row').forEach(row => {
+                    const cb = row.querySelector('.yt-flow-item-checkbox');
+                    const checked = moodSet.has(row.dataset.id);
+                    if (cb) cb.checked = checked;
+                    row.classList.toggle('is-checked', checked);
+                });
+            }
+            if (genresListEl) {
+                genresListEl.querySelectorAll('.yt-flow-item-row').forEach(row => {
+                    const cb = row.querySelector('.yt-flow-item-checkbox');
+                    const checked = genreSet.has(row.dataset.id);
+                    if (cb) cb.checked = checked;
+                    row.classList.toggle('is-checked', checked);
+                });
+            }
+            if (moodsCountBadge) {
+                moodsCountBadge.textContent = state.selectedMoods.length > 0 ? String(state.selectedMoods.length) : '';
+                moodsCountBadge.classList.toggle('has-count', state.selectedMoods.length > 0);
+            }
+            if (genresCountBadge) {
+                genresCountBadge.textContent = state.selectedGenres.length > 0 ? String(state.selectedGenres.length) : '';
+                genresCountBadge.classList.toggle('has-count', state.selectedGenres.length > 0);
+            }
+            updatePlaceholderUI();
+        };
+
+        const syncComplexityButtonsUI = () => {
+            complexityBtns.forEach(btn => {
+                const scope = btn.dataset.scope;
+                const val = scope === 'moods'
+                    ? state.complexityMoods
+                    : (scope === 'genres' ? state.complexityGenres : state.complexityAll);
+                btn.textContent = String(val);
+                if (scope === 'moods') {
+                    btn.title = `Shuffle complexity: ${val} random mood${val > 1 ? 's' : ''} per 🔀 click (click for 1–5)`;
+                } else if (scope === 'genres') {
+                    btn.title = `Shuffle complexity: ${val} random genre${val > 1 ? 's' : ''} per 🔀 click (click for 1–5)`;
+                } else {
+                    btn.title = `Shuffle complexity: ${val} mood${val > 1 ? 's' : ''} + ${val} genre${val > 1 ? 's' : ''} per 🔀 click (click for 1–5)`;
+                }
+            });
+        };
+
+        const syncDiscoveryUI = () => {
+            if (discoverySlider) discoverySlider.value = String(state.discoveryRatio);
+            if (discoveryValueEl) {
+                if (state.discoveryRatio === 0) discoveryValueEl.textContent = 'Favorites only';
+                else if (state.discoveryRatio === 100) discoveryValueEl.textContent = '100% New';
+                else discoveryValueEl.textContent = `${state.discoveryRatio}% New`;
+            }
+        };
+
+        const getMaxDurationSeconds = () => {
+            if (state.maxDurationMode === '6m') return 6 * 60;
+            if (state.maxDurationMode === '10m') return 10 * 60;
+            return Infinity;
+        };
+
+        const syncDurationFilterUI = () => {
+            const isFiltered = state.maxDurationMode !== 'all';
+            const shortLabel = state.maxDurationMode === '6m' ? '≤6m' : (state.maxDurationMode === '10m' ? '≤10m' : 'All');
+            const detailText = state.maxDurationMode === '6m'
+                ? 'Length: Short songs (1–6 min)'
+                : (state.maxDurationMode === '10m' ? 'Length: Single tracks (1–10 min)' : 'Length: All (incl. long mixes)');
+            const tooltipText = state.maxDurationMode === '6m'
+                ? 'Track length: Short songs (1–6 min, blocks long mixes & Shorts) – click for “All lengths”'
+                : (state.maxDurationMode === '10m'
+                    ? 'Track length: Single tracks (1–10 min, blocks long mixes & Shorts) – click for “≤6 min”'
+                    : 'Track length: All lengths incl. long mixes – click to block long mixes (≤10 min)');
+            if (durationBtn) {
+                durationBtn.textContent = shortLabel;
+                durationBtn.title = tooltipText;
+                durationBtn.classList.toggle('is-filtered', isFiltered);
+            }
+            if (durationDetailLabel) {
+                durationDetailLabel.textContent = detailText;
+            }
+        };
+
+        const syncAiFilterUI = () => {
+            if (aiFilterBtn) {
+                aiFilterBtn.textContent = state.blockAiMusic ? 'AI✕' : 'AI';
+                aiFilterBtn.classList.toggle('is-blocking', state.blockAiMusic);
+                aiFilterBtn.setAttribute('aria-pressed', state.blockAiMusic ? 'true' : 'false');
+                aiFilterBtn.title = state.blockAiMusic
+                    ? 'AI Music: Blocked (filters out recognizable AI tracks such as Suno, Udio & AI tags) – click to allow again'
+                    : 'AI Music: Allowed – click to block recognizable AI music (Suno, Udio, AI tags)';
+            }
+            if (aiDetailLabel) {
+                aiDetailLabel.textContent = state.blockAiMusic ? 'AI Music: Blocked (Filter active)' : 'AI Music: Allowed';
+            }
+            if (aiDetailBtn) {
+                aiDetailBtn.textContent = state.blockAiMusic ? 'Allow' : 'Block';
+            }
+        };
+
+        const matchesAiFilter = (track) => {
+            if (!state.blockAiMusic) return true;
+            if (!track) return false;
+            if (track.isAiSuspected === true) return false;
+            return !detectSuspectedAiMusicTrack({
+                title: track.title,
+                channelTitle: track.channelTitle
+            });
+        };
+
+        const matchesDurationFilter = (track) => {
+            const maxSec = getMaxDurationSeconds();
+            if (!Number.isFinite(maxSec)) return true;
+            if (track && (track.isShort === true || detectYouTubeShortTrack({ title: track.title, durationSec: track.durationSec }))) {
+                return false;
+            }
+            if (typeof track.durationSec === 'number' && track.durationSec > 0) {
+                // Blocks both long mixes (> maxSec) and ultra-short Shorts/snippets (< 60s)
+                return track.durationSec >= 60 && track.durationSec <= maxSec;
+            }
+            // Fallback heuristic if YouTube did not provide a duration
+            const title = (track.title || '').toLowerCase();
+            if (/\b(\d+\s*(hour|hours|hr|hrs|stunde|stunden|min\s*mix)|full\s*album|nonstop|mega\s*mix|dj\s*set|compilation|playlist)\b/i.test(title)) {
+                return false;
+            }
+            return true;
+        };
+
+        // --- YouTube IFrame Embed & postMessage Controls ---
+        const buildEmbedUrl = (videoId, startSeconds = 0, { autoPlay = true } = {}) => {
+            if (!videoId) return 'about:blank';
+            const params = new URLSearchParams({
+                autoplay: autoPlay ? '1' : '0',
+                rel: '0',
+                modestbranding: '1',
+                controls: '0',
+                fs: '1',
+                iv_load_policy: '3',
+                playsinline: '1',
+                enablejsapi: '1'
+            });
+            if (Number.isFinite(startSeconds) && startSeconds > 1) {
+                params.set('start', String(Math.floor(startSeconds)));
+            }
+            if (window.location.origin && window.location.origin !== 'null' && /^https?:\/\//i.test(window.location.origin)) {
+                params.set('origin', window.location.origin);
+            }
+            const host = state.useStandardEmbed ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com';
+            return `${host}/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+        };
+
+        const sendPlayerCommand = (func, args = []) => {
+            if (!iframeEl || !iframeEl.contentWindow) return;
+            try {
+                iframeEl.contentWindow.postMessage(JSON.stringify({
+                    event: 'command',
+                    func,
+                    args
+                }), '*');
+            } catch (e) {}
+        };
+
+        const applyVolumeToIframe = () => {
+            const pct = state.muted ? 0 : Math.max(0, Math.min(100, Math.round(state.volume)));
+            if (pct <= 0 || state.muted) {
+                sendPlayerCommand('mute', []);
+                sendPlayerCommand('setVolume', [0]);
+            } else {
+                sendPlayerCommand('unMute', []);
+                sendPlayerCommand('setVolume', [pct]);
+            }
+        };
+
+        const attachIframeHandshake = () => {
+            if (!iframeEl) return;
+            clearIframeSyncTimers();
+            const sendHandshake = () => {
+                if (!iframeEl || !iframeEl.contentWindow) return;
+                try {
+                    iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+                    iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
+                    iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'] }), '*');
+                } catch (e) {}
+                applyVolumeToIframe();
+            };
+            iframeEl.onload = () => {
+                if (!state.currentTrack) return;
+                sendHandshake();
+                const t1 = setTimeout(() => { iframeSyncTimers.delete(t1); sendHandshake(); }, 500);
+                const t2 = setTimeout(() => { iframeSyncTimers.delete(t2); sendHandshake(); }, 1350);
+                iframeSyncTimers.add(t1);
+                iframeSyncTimers.add(t2);
+            };
+        };
+
+        const updateVolumeUI = (showBriefPopup = false) => {
+            if (!volumeWrap) return;
+            const pct = state.muted ? 0 : Math.max(0, Math.min(100, Math.round(state.volume)));
+            const icon = (state.muted || pct === 0) ? '🔇' : (pct < 35 ? '🔈' : (pct < 70 ? '🔉' : '🔊'));
+            const iconEl = volumeWrap.querySelector('.yt-flow-vol-icon');
+            const pctEl = volumeWrap.querySelector('.yt-flow-vol-pct-label');
+            const tipEl = volumeWrap.querySelector('.yt-flow-vol-tooltip');
+            if (iconEl) iconEl.textContent = icon;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (tipEl) tipEl.textContent = `${pct}%`;
+            if (showBriefPopup) {
+                volumeWrap.classList.add('show-vol-tooltip');
+                clearTimeout(volumeTooltipTimer);
+                volumeTooltipTimer = setTimeout(() => {
+                    volumeWrap.classList.remove('show-vol-tooltip');
+                }, 1050);
+            }
+        };
+
+        const setVolumePercent = (newPct, showBriefPopup = true) => {
+            const clamped = Math.max(0, Math.min(100, Math.round(newPct)));
+            state.volume = clamped;
+            state.muted = clamped === 0;
+            updateVolumeUI(showBriefPopup);
+            applyVolumeToIframe();
+            clearTimeout(volumeSaveTimer);
+            volumeSaveTimer = setTimeout(() => {
+                markAsDirty();
+                saveState();
+            }, 350);
+        };
+
+        const toggleMute = () => {
+            if (state.muted || state.volume === 0) {
+                state.muted = false;
+                if (state.volume === 0) state.volume = 50;
+            } else {
+                state.muted = true;
+            }
+            updateVolumeUI(true);
+            applyVolumeToIframe();
+            scheduleSave(200);
+        };
+
+        // --- Flow Engine: Search Buckets, YouTube Data API v3, Cache & Queue ---
+        const isTrackBlocked = (track, lib = getYtFlowLibrary()) => {
+            if (!track || !track.videoId) return true;
+            if (sessionUnplayableIds.has(track.videoId)) return true;
+            if (lib.blockedVideos.some(v => v.videoId === track.videoId)) return true;
+            if (track.channelId && lib.blockedChannels.some(c => c.channelId === track.channelId)) return true;
+            return false;
+        };
+
+        const buildQueryBuckets = () => {
+            const moods = state.selectedMoods
+                .map(id => YT_FLOW_MOODS.find(m => m.id === id))
+                .filter(Boolean);
+            const genres = state.selectedGenres
+                .map(id => YT_FLOW_GENRES.find(g => g.id === id))
+                .filter(Boolean);
+
+            const singleOnly = state.maxDurationMode !== 'all';
+            const modePrefix = `${singleOnly ? 'v6s' : 'v6a'}${state.blockAiMusic ? 'n' : 'y'}`;
+            const singleSuffix = singleOnly ? ' song -mix -playlist -"1 hour" -"full album" -shorts -#shorts' : '';
+            // Note: Avoid negative AI search terms like -"ai music" / -suno in YouTube's q parameter
+            // because YouTube Data API v3 often ignores minus signs with quotes and returns AI results anyway.
+            // Use positive signal ("official") + client-side filtering instead.
+            const officialHint = state.blockAiMusic ? ' official' : '';
+            const fullSuffix = `${singleSuffix}`;
+
+            const buckets = [];
+            if (moods.length > 0 && genres.length > 0) {
+                moods.forEach(m => {
+                    genres.forEach(g => {
+                        buckets.push({
+                            key: `${modePrefix}__${m.id}__${g.id}`,
+                            moodId: m.id,
+                            genreId: g.id,
+                            label: `${m.label} · ${g.label}`,
+                            query: `${m.query} ${g.query}${officialHint}${fullSuffix}`.trim()
+                        });
+                    });
+                });
+            } else if (moods.length > 0) {
+                moods.forEach(m => {
+                    buckets.push({
+                        key: `${modePrefix}__mood__${m.id}`,
+                        moodId: m.id,
+                        genreId: '',
+                        label: m.label,
+                        query: `${m.query} official audio${fullSuffix}`.trim()
+                    });
+                });
+            } else if (genres.length > 0) {
+                genres.forEach(g => {
+                    buckets.push({
+                        key: `${modePrefix}__genre__${g.id}`,
+                        moodId: '',
+                        genreId: g.id,
+                        label: g.label,
+                        query: `${g.query} official music${fullSuffix}`.trim()
+                    });
+                });
+            } else {
+                buckets.push({
+                    key: `${modePrefix}__discover__default`,
+                    moodId: '',
+                    genreId: '',
+                    label: 'Discovery Mix',
+                    query: singleOnly
+                        ? `popular music songs official video -mix -playlist -"1 hour" -shorts -#shorts`
+                        : `best music mix official video`
+                });
+            }
+            return orderBucketsForDiversity(buckets);
+        };
+
+        const fetchVideoDetailsBatch = async (videoIds, apiKey) => {
+            const map = new Map();
+            if (!Array.isArray(videoIds) || videoIds.length === 0 || !apiKey) return map;
+            try {
+                // Costs only 1 quota unit for up to 50 videos: exact duration, full description/tags,
+                // YouTube's official status.containsSyntheticMedia, viewCount, and embed aspect ratio (Shorts detection)
+                const params = new URLSearchParams({
+                    part: 'contentDetails,snippet,status,statistics,player',
+                    id: videoIds.slice(0, 50).join(','),
+                    maxWidth: '500',
+                    maxHeight: '500',
+                    key: apiKey
+                });
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?${params.toString()}`);
+                if (!res.ok) return map;
+                const data = await res.json();
+                const items = Array.isArray(data && data.items) ? data.items : [];
+                items.forEach(it => {
+                    if (!it || !it.id) return;
+                    const sec = (it.contentDetails && it.contentDetails.duration)
+                        ? parseIso8601YouTubeDuration(it.contentDetails.duration)
+                        : null;
+                    const snip = it.snippet || {};
+                    const st = it.status || {};
+                    const stats = it.statistics || {};
+                    const pl = it.player || {};
+                    let embedWidth = pl.embedWidth !== undefined ? parseInt(pl.embedWidth, 10) : NaN;
+                    let embedHeight = pl.embedHeight !== undefined ? parseInt(pl.embedHeight, 10) : NaN;
+                    if ((!Number.isFinite(embedWidth) || !Number.isFinite(embedHeight)) && typeof pl.embedHtml === 'string') {
+                        const wMatch = /\bwidth\s*=\s*["']?(\d+)/i.exec(pl.embedHtml);
+                        const hMatch = /\bheight\s*=\s*["']?(\d+)/i.exec(pl.embedHtml);
+                        if (wMatch) embedWidth = parseInt(wMatch[1], 10);
+                        if (hMatch) embedHeight = parseInt(hMatch[1], 10);
+                    }
+                    const viewCountRaw = stats.viewCount !== undefined ? parseInt(stats.viewCount, 10) : NaN;
+                    const viewCount = Number.isFinite(viewCountRaw) ? viewCountRaw : null;
+                    const official = isOfficialMusicTrack({
+                        channelTitle: snip.channelTitle || '',
+                        description: snip.description || ''
+                    });
+                    const majorHuman = isMajorHumanMusicTrack({
+                        channelTitle: snip.channelTitle || '',
+                        description: snip.description || ''
+                    });
+                    const pubYearRaw = typeof snip.publishedAt === 'string' ? parseInt(snip.publishedAt.slice(0, 4), 10) : NaN;
+                    const publishedYear = Number.isFinite(pubYearRaw) ? pubYearRaw : null;
+                    const containsSyntheticMedia = st.containsSyntheticMedia === true;
+                    const isAiSuspected = detectSuspectedAiMusicTrack({
+                        title: snip.title || '',
+                        channelTitle: snip.channelTitle || '',
+                        description: snip.description || '',
+                        tags: snip.tags || [],
+                        containsSyntheticMedia,
+                        viewCount,
+                        isOfficialMusic: official
+                    });
+                    const isShort = detectYouTubeShortTrack({
+                        title: snip.title || '',
+                        description: snip.description || '',
+                        tags: snip.tags || [],
+                        durationSec: (typeof sec === 'number' && sec > 0) ? sec : null,
+                        isOfficialMusic: official,
+                        embedWidth: Number.isFinite(embedWidth) ? embedWidth : null,
+                        embedHeight: Number.isFinite(embedHeight) ? embedHeight : null
+                    });
+                    map.set(it.id, {
+                        durationSec: (typeof sec === 'number' && sec > 0) ? sec : null,
+                        isAiSuspected,
+                        isOfficialMusic: official,
+                        isMajorHumanMusic: majorHuman,
+                        publishedYear,
+                        isShort,
+                        viewCount
+                    });
+                });
+            } catch (e) {
+                // Fall back to title/channel heuristics if detail fetch fails
+            }
+            return map;
+        };
+
+        const fetchYouTubeSearchBucket = async (bucket, { forceFresh = false } = {}) => {
+            const apiKey = getYouTubeDataApiKey();
+            if (!apiKey) {
+                throw new Error('NO_API_KEY');
+            }
+
+            const cache = getYtFlowCache();
+            const cached = cache[bucket.key];
+            const now = Date.now();
+            const existingPageToken = state.pageTokens[bucket.key] || '';
+
+            if (!forceFresh && !existingPageToken && cached && Array.isArray(cached.items) && cached.items.length > 0 && (now - (cached.ts || 0) < YT_FLOW_CACHE_TTL_MS)) {
+                return cached.items;
+            }
+
+            const params = new URLSearchParams({
+                part: 'snippet',
+                type: 'video',
+                videoCategoryId: '10',
+                videoEmbeddable: 'true',
+                safeSearch: 'none',
+                maxResults: '50',
+                q: bucket.query,
+                key: apiKey
+            });
+            if (existingPageToken) {
+                params.set('pageToken', existingPageToken);
+            } else if (forceFresh && !state.blockAiMusic) {
+                // Vary sort order occasionally on fresh reloads (keep relevance when AI filter is active)
+                const orders = ['relevance', 'viewCount'];
+                params.set('order', orders[Math.floor(Math.random() * orders.length)]);
+            }
+
+            const url = `https://www.googleapis.com/youtube/v3/search?${params.toString()}`;
+            const response = await fetch(url);
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (e) {}
+
+            if (!response.ok) {
+                const reason = data && data.error && data.error.errors && data.error.errors[0]
+                    ? data.error.errors[0].reason
+                    : '';
+                const apiMsg = data && data.error && data.error.message
+                    ? data.error.message
+                    : `HTTP ${response.status}`;
+                if (reason === 'quotaExceeded' || reason === 'dailyLimitExceeded') {
+                    throw new Error('QUOTA_EXCEEDED');
+                }
+                if (reason === 'keyInvalid' || response.status === 400 || response.status === 403) {
+                    throw new Error(`API_AUTH:${apiMsg}`);
+                }
+                throw new Error(apiMsg);
+            }
+
+            if (data && data.nextPageToken) {
+                state.pageTokens[bucket.key] = data.nextPageToken;
+            } else {
+                delete state.pageTokens[bucket.key];
+            }
+
+            const rawItems = Array.isArray(data && data.items) ? data.items : [];
+            const tracks = rawItems
+                .filter(it => it && it.id && it.id.videoId && it.snippet)
+                .map(it => {
+                    const decodedTitle = decodeYtFlowHtmlEntities(it.snippet.title || 'YouTube Video');
+                    const decodedChannel = decodeYtFlowHtmlEntities(it.snippet.channelTitle || '');
+                    const decodedDesc = decodeYtFlowHtmlEntities(it.snippet.description || '');
+                    return {
+                        videoId: it.id.videoId,
+                        title: decodedTitle,
+                        channelTitle: decodedChannel,
+                        channelId: it.snippet.channelId || '',
+                        bucketLabel: bucket.label,
+                        durationSec: null,
+                        isAiSuspected: detectSuspectedAiMusicTrack({
+                            title: decodedTitle,
+                            channelTitle: decodedChannel,
+                            description: decodedDesc
+                        }),
+                        isShort: detectYouTubeShortTrack({
+                            title: decodedTitle,
+                            description: decodedDesc
+                        })
+                    };
+                });
+
+            // 1 quota unit for up to 50 videos: exact durations + synthetic media flag + metadata + Shorts check
+            const detailsMap = await fetchVideoDetailsBatch(tracks.map(t => t.videoId), apiKey);
+            tracks.forEach(t => {
+                const detail = detailsMap.get(t.videoId);
+                if (detail) {
+                    if (detail.durationSec) t.durationSec = detail.durationSec;
+                    if (detail.isAiSuspected) t.isAiSuspected = true;
+                    if (detail.isOfficialMusic) t.isOfficialMusic = true;
+                    if (detail.isMajorHumanMusic) t.isMajorHumanMusic = true;
+                    if (typeof detail.publishedYear === 'number') t.publishedYear = detail.publishedYear;
+                    if (detail.isShort) t.isShort = true;
+                    else if (typeof detail.durationSec === 'number' && detail.durationSec > 185) t.isShort = false;
+                    if (typeof detail.viewCount === 'number') t.viewCount = detail.viewCount;
+                }
+            });
+
+            if (!existingPageToken && tracks.length > 0) {
+                cache[bucket.key] = { ts: now, items: tracks };
+                saveYtFlowCache(cache);
+            }
+            return tracks;
+        };
+
+        const prepareBucketTrackPool = (rawTracks, lib, existingIds, favIdSet, maxPerBucket) => {
+            const seenLocal = new Set();
+            let clean = shuffleYtFlowArray(rawTracks).filter(t => {
+                if (isTrackBlocked(t, lib)) return false;
+                if (!matchesDurationFilter(t)) return false;
+                if (!matchesAiFilter(t)) return false;
+                if (existingIds.has(t.videoId) || seenLocal.has(t.videoId)) return false;
+                seenLocal.add(t.videoId);
+                return true;
+            });
+
+            // When AI filter is active: prioritize verified human releases (pre-2023, VEVO/major labels, high views)
+            if (state.blockAiMusic) {
+                const getHumanTrustTier = (t) => {
+                    if (t.isMajorHumanMusic) return 0;
+                    if (typeof t.publishedYear === 'number' && t.publishedYear <= 2022) return 0;
+                    if (typeof t.viewCount === 'number' && t.viewCount >= 500000) return 0;
+                    if (t.isOfficialMusic && typeof t.viewCount === 'number' && t.viewCount >= 50000) return 1;
+                    if (typeof t.viewCount === 'number' && t.viewCount >= 150000) return 1;
+                    return 2;
+                };
+                clean.sort((a, b) => getHumanTrustTier(a) - getHumanTrustTier(b));
+            }
+
+            // At ~100% New: push already-favorited tracks toward the back
+            if (state.discoveryRatio >= 95) {
+                clean.sort((a, b) => (favIdSet.has(a.videoId) ? 1 : 0) - (favIdSet.has(b.videoId) ? 1 : 0));
+            }
+
+            // Prefer tracks not yet played in this session
+            const unplayed = clean.filter(t => !sessionPlayedIds.has(t.videoId));
+            const played = clean.filter(t => sessionPlayedIds.has(t.videoId));
+            const ordered = [...unplayed, ...played];
+            return Number.isFinite(maxPerBucket) ? ordered.slice(0, maxPerBucket) : ordered;
+        };
+
+        const enqueueMultiBucketTracks = (bucketTrackLists, { prependFavorites = true, maxPerBucket = Infinity } = {}) => {
+            const lib = getYtFlowLibrary();
+            const existingIds = new Set(state.queue.map(t => t.videoId));
+            if (state.currentTrack) existingIds.add(state.currentTrack.videoId);
+            const favIdSet = new Set(lib.favorites.map(f => f.videoId));
+
+            // 1. Filter & cap each bucket separately so every selected genre/mood is balanced
+            const preparedPools = (Array.isArray(bucketTrackLists) ? bucketTrackLists : [])
+                .map(list => prepareBucketTrackPool(list, lib, existingIds, favIdSet, maxPerBucket))
+                .filter(pool => pool.length > 0);
+
+            // 2. Round-robin across loaded buckets + artist interleaving
+            const roundRobinTracks = [];
+            let lastChKey = state.currentTrack
+                ? (state.currentTrack.channelId || state.currentTrack.channelTitle || '').toLowerCase()
+                : '';
+
+            let addedInPass = true;
+            while (addedInPass) {
+                addedInPass = false;
+                for (let b = 0; b < preparedPools.length; b++) {
+                    const pool = preparedPools[b];
+                    while (pool.length > 0 && existingIds.has(pool[0].videoId)) {
+                        pool.shift();
+                    }
+                    if (pool.length === 0) continue;
+                    let pickIdx = 0;
+                    if (lastChKey) {
+                        const diffIdx = pool.findIndex(t => {
+                            if (existingIds.has(t.videoId)) return false;
+                            const ch = (t.channelId || t.channelTitle || '').toLowerCase();
+                            return ch && ch !== lastChKey;
+                        });
+                        if (diffIdx !== -1) pickIdx = diffIdx;
+                    }
+                    const [picked] = pool.splice(pickIdx, 1);
+                    if (picked && !existingIds.has(picked.videoId)) {
+                        roundRobinTracks.push(picked);
+                        existingIds.add(picked.videoId);
+                        lastChKey = (picked.channelId || picked.channelTitle || '').toLowerCase();
+                        addedInPass = true;
+                    }
+                }
+            }
+
+            // 3. Blend in favorites according to Discovery Mix ratio
+            const merged = [];
+            const availableFavs = shuffleYtFlowArray(lib.favorites).filter(f => !isTrackBlocked(f, lib) && !existingIds.has(f.videoId));
+            let favIdx = 0;
+
+            if (state.discoveryRatio === 0) {
+                const favOrdered = interleaveYtFlowArtists(availableFavs, lastChKey);
+                favOrdered.forEach(f => {
+                    merged.push(f);
+                    existingIds.add(f.videoId);
+                });
+            } else {
+                const favChance = Math.max(0, Math.min(1, (100 - state.discoveryRatio) / 100));
+                roundRobinTracks.forEach(track => {
+                    if (prependFavorites && favIdx < availableFavs.length && Math.random() < favChance) {
+                        const fav = availableFavs[favIdx++];
+                        if (!existingIds.has(fav.videoId)) {
+                            merged.push(fav);
+                            existingIds.add(fav.videoId);
+                        }
+                    }
+                    merged.push(track);
+                });
+            }
+
+            state.queue.push(...merged);
+            syncTrackActionUI();
+        };
+
+        const enqueueFilteredTracks = (incomingTracks, opts = {}) => {
+            enqueueMultiBucketTracks(incomingTracks && incomingTracks.length > 0 ? [incomingTracks] : [], opts);
+        };
+
+        const loadNextBucketIntoQueue = async ({ forceFresh = false } = {}) => {
+            if (state.isLoading) return false;
+            const lib = getYtFlowLibrary();
+
+            // Special case: 0% New (Favorites only) -> works without any API call
+            if (state.discoveryRatio === 0) {
+                const favs = lib.favorites.filter(f => !isTrackBlocked(f, lib));
+                if (favs.length > 0) {
+                    state.lastError = '';
+                    state.selectionDirty = false;
+                    enqueueMultiBucketTracks([], { prependFavorites: true });
+                    updateStatusDot();
+                    return state.queue.length > 0;
+                }
+                showToast('No ❤️ favorites saved yet – raise the Discovery Mix or bookmark songs first.', { durationMs: 4500 });
+                return false;
+            }
+
+            if (!getYouTubeDataApiKey()) {
+                state.lastError = '';
+                updateStatusDot();
+                updatePlaceholderUI();
+                showToast('Please enter your YouTube Data API v3 key in Menu Options first.', {
+                    durationMs: 5500,
+                    actionLabel: 'Open',
+                    onAction: openMainMenuForYouTubeApiKey
+                });
+                return false;
+            }
+
+            if (!state.pendingBuckets || state.pendingBuckets.length === 0) {
+                state.pendingBuckets = buildQueryBuckets();
+                state.bucketCursor = 0;
+            }
+
+            state.isLoading = true;
+            state.lastError = '';
+            updateStatusDot();
+            updatePlaceholderUI();
+
+            try {
+                // Multi-genre / multi-mood mix: fetch up to 3 distinct buckets in parallel & interleave
+                const totalBuckets = state.pendingBuckets.length;
+                const batchSize = totalBuckets >= 3 ? 3 : (totalBuckets === 2 ? 2 : 1);
+                const maxPerBucket = batchSize >= 3 ? 5 : (batchSize === 2 ? 8 : Infinity);
+
+                const batchBuckets = [];
+                for (let i = 0; i < batchSize; i++) {
+                    const bucket = state.pendingBuckets[state.bucketCursor % totalBuckets];
+                    state.bucketCursor += 1;
+                    batchBuckets.push(bucket);
+                }
+
+                const results = await Promise.allSettled(
+                    batchBuckets.map(bucket => fetchYouTubeSearchBucket(bucket, { forceFresh }))
+                );
+                const successfulLists = [];
+                let firstError = null;
+                results.forEach(res => {
+                    if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+                        successfulLists.push(res.value);
+                    } else if (res.status === 'rejected' && !firstError) {
+                        firstError = res.reason;
+                    }
+                });
+
+                if (successfulLists.length === 0 && firstError) {
+                    throw firstError;
+                }
+
+                enqueueMultiBucketTracks(successfulLists, { prependFavorites: true, maxPerBucket });
+                state.selectionDirty = false;
+                return state.queue.length > 0;
+            } catch (err) {
+                const msg = err && err.message ? err.message : 'Unknown API error';
+                if (msg === 'NO_API_KEY') {
+                    state.lastError = '';
+                    showToast('YouTube API key missing.', {
+                        durationMs: 4500,
+                        actionLabel: 'Enter Key',
+                        onAction: openMainMenuForYouTubeApiKey
+                    });
+                } else if (msg === 'QUOTA_EXCEEDED') {
+                    state.lastError = 'YouTube API daily quota reached';
+                    showToast('YouTube API daily quota reached (resets at midnight PT). Saved favorites still work at 0% New.', { durationMs: 6500 });
+                } else if (msg.startsWith('API_AUTH:')) {
+                    state.lastError = 'YouTube API key invalid or API not enabled';
+                    showToast('API key invalid or YouTube Data API v3 is not enabled in Google Cloud yet.', {
+                        durationMs: 6500,
+                        actionLabel: 'Check',
+                        onAction: openMainMenuForYouTubeApiKey
+                    });
+                } else {
+                    state.lastError = `API error: ${msg}`;
+                    showToast(`Could not load flow: ${msg}`, { durationMs: 5000 });
+                }
+                return false;
+            } finally {
+                state.isLoading = false;
+                updateStatusDot();
+                updatePlaceholderUI();
+            }
+        };
+
+        const loadTrackIntoPlayer = (track, { startSeconds = 0, fromHistory = false, autoPlay = true, forceIframeReload = false } = {}) => {
+            if (!track || !track.videoId) return;
+            clearAutoAdvance();
+            currentPlayId += 1;
+            hasCurrentVideoPlayed = false;
+            endedHandledForPlayId = -1;
+            playNudgeSentForPlayId = -1;
+            prevReportedTimeSec = -1;
+            lastTimeUpdateAt = 0;
+            lastManualSeekAt = 0;
+            lastManualSeekTargetSec = -1;
+            currentTimeSec = startSeconds;
+            durationSec = 0;
+            isSeeking = false;
+
+            state.currentTrack = track;
+            const isAppMode = state.embedMode === 'yt-app';
+            state.isPlaying = isAppMode ? false : Boolean(autoPlay);
+            state.isPaused = isAppMode ? false : !autoPlay;
+            sessionPlayedIds.add(track.videoId);
+
+            if (!fromHistory) {
+                if (state.historyIndex < state.history.length - 1) {
+                    state.history = state.history.slice(0, state.historyIndex + 1);
+                }
+                const lastHist = state.history[state.history.length - 1];
+                if (!lastHist || lastHist.videoId !== track.videoId) {
+                    state.history.push(track);
+                    if (state.history.length > 120) {
+                        state.history.shift();
+                    }
+                }
+                state.historyIndex = state.history.length - 1;
+            }
+
+            updatePlaceholderUI();
+            syncTrackActionUI();
+            updateSeekUI();
+            updateTransportUI();
+
+            if (iframeEl) {
+                if (isAppMode) {
+                    clearIframeSyncTimers();
+                    iframePlayerReady = false;
+                    activeIframeHost = '';
+                    awaitingVideoId = '';
+                    loadedIframeVideoId = '';
+                    iframeEl.onload = null;
+                    iframeEl.src = 'about:blank';
+                } else {
+                    const expectedHost = state.useStandardEmbed ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com';
+                    const startAt = (Number.isFinite(startSeconds) && startSeconds > 0) ? Math.floor(startSeconds) : 0;
+                    const canReuseIframe = !forceIframeReload &&
+                        iframePlayerReady &&
+                        activeIframeHost === expectedHost &&
+                        Boolean(iframeEl.contentWindow) &&
+                        Boolean(iframeEl.src) &&
+                        iframeEl.src !== 'about:blank';
+
+                    if (canReuseIframe) {
+                        // iOS/iPadOS fix: reuse the existing YouTube iframe (with its already unlocked <video> element) via loadVideoById
+                        // instead of reloading iframeEl.src (which causes WebKit to block autoplay on the next track).
+                        awaitingVideoId = track.videoId;
+                        lastLoadCommandAt = Date.now();
+                        lastLoadStartSec = startAt;
+                        if (autoPlay) {
+                            sendPlayerCommand('loadVideoById', [track.videoId, startAt]);
+                        } else {
+                            sendPlayerCommand('cueVideoById', [track.videoId, startAt]);
+                        }
+                    } else {
+                        iframePlayerReady = false;
+                        activeIframeHost = expectedHost;
+                        awaitingVideoId = '';
+                        loadedIframeVideoId = '';
+                        lastLoadCommandAt = Date.now();
+                        lastLoadStartSec = startAt;
+                        attachIframeHandshake();
+                        iframeEl.src = buildEmbedUrl(track.videoId, startSeconds, { autoPlay });
+                    }
+                }
+            }
+
+            // Preload next diverse batch proactively when queue runs low (without interrupting playback)
+            if (state.queue.length < 4 && state.discoveryRatio > 0 && getYouTubeDataApiKey()) {
+                loadNextBucketIntoQueue({ forceFresh: false });
+            }
+        };
+
+        state.prepareForDomMove = () => {
+            if (!state.currentTrack || !iframeEl || !iframeEl.src || iframeEl.src === 'about:blank') return null;
+            return {
+                track: state.currentTrack,
+                timeSec: Math.max(0, Math.floor(currentTimeSec || 0)),
+                wasPaused: Boolean(state.isPaused),
+                wasPlaying: Boolean(state.isPlaying)
+            };
+        };
+
+        state.resumeAfterDomMove = (snap) => {
+            if (!snap || !snap.track || !state.currentTrack || state.currentTrack.videoId !== snap.track.videoId) return;
+            loadTrackIntoPlayer(state.currentTrack, {
+                startSeconds: snap.timeSec,
+                fromHistory: true,
+                autoPlay: !snap.wasPaused && snap.wasPlaying,
+                forceIframeReload: true
+            });
+        };
+
+        const playNextTrack = async ({ isAuto = false } = {}) => {
+            clearAutoAdvance();
+            if (!isAuto) consecutiveEmbedErrors = 0;
+
+            // If we stepped back in history, step forward first
+            if (state.historyIndex >= 0 && state.historyIndex < state.history.length - 1) {
+                state.historyIndex += 1;
+                const histTrack = state.history[state.historyIndex];
+                if (histTrack && !isTrackBlocked(histTrack)) {
+                    loadTrackIntoPlayer(histTrack, { fromHistory: true });
+                    return;
+                }
+            }
+
+            // Pull from queue (skip blocked tracks)
+            const lib = getYtFlowLibrary();
+            while (state.queue.length > 0) {
+                const candidate = state.queue.shift();
+                if (!isTrackBlocked(candidate, lib)) {
+                    loadTrackIntoPlayer(candidate);
+                    return;
+                }
+            }
+
+            // Queue empty -> load next bucket
+            const loaded = await loadNextBucketIntoQueue({ forceFresh: false });
+            if (loaded && state.queue.length > 0) {
+                const next = state.queue.shift();
+                loadTrackIntoPlayer(next);
+            } else if (state.discoveryRatio === 0 && lib.favorites.length > 0) {
+                // Refill endless favorites loop
+                sessionPlayedIds.clear();
+                enqueueFilteredTracks([], { prependFavorites: true });
+                if (state.queue.length > 0) {
+                    loadTrackIntoPlayer(state.queue.shift());
+                }
+            } else if (!state.lastError && getYouTubeDataApiKey()) {
+                showToast('No more tracks found for this selection – try different moods/genres or 🔀.', { durationMs: 4500 });
+            }
+        };
+
+        const playPrevTrack = () => {
+            clearAutoAdvance();
+            if (currentTimeSec > 4 && state.currentTrack) {
+                currentTimeSec = 0;
+                prevReportedTimeSec = 0;
+                lastTimeUpdateAt = Date.now();
+                lastManualSeekAt = Date.now();
+                lastManualSeekTargetSec = 0;
+                updateSeekUI();
+                sendPlayerCommand('seekTo', [0, true]);
+                sendPlayerCommand('playVideo', []);
+                return;
+            }
+            if (state.historyIndex > 0) {
+                state.historyIndex -= 1;
+                const prev = state.history[state.historyIndex];
+                if (prev) {
+                    loadTrackIntoPlayer(prev, { fromHistory: true });
+                    return;
+                }
+            }
+            showToast('No previous track in history.', { durationMs: 2200 });
+        };
+
+        const stopPlayback = () => {
+            clearAutoAdvance();
+            clearIframeSyncTimers();
+            state.currentTrack = null;
+            state.isPlaying = false;
+            state.isPaused = false;
+            currentTimeSec = 0;
+            durationSec = 0;
+            hasCurrentVideoPlayed = false;
+            prevReportedTimeSec = -1;
+            lastTimeUpdateAt = 0;
+            lastManualSeekAt = 0;
+            lastManualSeekTargetSec = -1;
+            iframePlayerReady = false;
+            activeIframeHost = '';
+            awaitingVideoId = '';
+            loadedIframeVideoId = '';
+            if (iframeEl) {
+                iframeEl.onload = null;
+                iframeEl.src = 'about:blank';
+            }
+            updateSeekUI();
+            updateTransportUI();
+            syncTrackActionUI();
+            updatePlaceholderUI();
+        };
+
+        const reloadFlow = async ({ forceFresh = false, autoPlay = true } = {}) => {
+            clearAutoAdvance();
+            consecutiveEmbedErrors = 0;
+            state.queue = [];
+            state.pendingBuckets = buildQueryBuckets();
+            state.bucketCursor = 0;
+            if (forceFresh) {
+                state.pageTokens = {};
+            }
+            const ok = await loadNextBucketIntoQueue({ forceFresh });
+            // In YT App mode with multi-selection, pull 1 additional bucket so a rich playlist (up to 50 tracks) is ready
+            if (
+                ok &&
+                state.embedMode === 'yt-app' &&
+                state.queue.length < 20 &&
+                state.pendingBuckets.length > 1 &&
+                state.bucketCursor < state.pendingBuckets.length &&
+                state.discoveryRatio > 0 &&
+                getYouTubeDataApiKey()
+            ) {
+                await loadNextBucketIntoQueue({ forceFresh });
+            }
+            if (ok && autoPlay && state.queue.length > 0) {
+                const first = state.queue.shift();
+                loadTrackIntoPlayer(first);
+                if (state.embedMode === 'yt-app') {
+                    const appCount = getFlowAppQueueTracks(50).length;
+                    showToast(`📱 Flow ready (${appCount} ${appCount === 1 ? 'track' : 'tracks'}) – tap to launch in the YT App.`, {
+                        durationMs: 6500,
+                        actionLabel: 'Open YT App',
+                        onAction: () => openCurrentFlowInYouTubeApp()
+                    });
+                } else {
+                    const summaryCount = state.selectedMoods.length + state.selectedGenres.length;
+                    if (summaryCount > 0) {
+                        const loadedCount = state.queue.length + 1;
+                        showToast(`Flow started (${loadedCount} ${loadedCount === 1 ? 'track' : 'tracks'} loaded)`, { durationMs: 2600 });
+                    }
+                }
+            } else {
+                updatePlaceholderUI();
+            }
+        };
+        state.reloadFlow = reloadFlow;
+
+        state.playDirectTrack = (track) => {
+            if (!track || !track.videoId) return;
+            consecutiveEmbedErrors = 0;
+            loadTrackIntoPlayer(track);
+        };
+
+        state.openLibraryModal = (tab = 'favorites') => {
+            openYtFlowLibraryModal(widget, tab);
+        };
+
+        state.clearSelection = () => {
+            state.selectedMoods = [];
+            state.selectedGenres = [];
+            state.selectionDirty = true;
+            syncSelectionBadgesAndCheckboxes();
+            updateStatusDot();
+            scheduleSave(150);
+            showToast('Selection reset.', { durationMs: 2200 });
+        };
+
+        state.clearSearchCache = () => {
+            try { localStorage.removeItem(YT_FLOW_CACHE_KEY); } catch (e) {}
+            state.pageTokens = {};
+            updateLocalStorageUsage();
+            showToast('Search cache cleared – next flow will fetch fresh YouTube results.', { durationMs: 3200 });
+        };
+
+        state.refreshApiStatus = () => {
+            state.lastError = '';
+            updateStatusDot();
+            updatePlaceholderUI();
+        };
+
+        // --- Random Shuffle with Complexity 1–5 ---
+        const pickRandomDistinctIds = (items, count, prevIds = []) => {
+            const safeCount = Math.max(1, Math.min(items.length, count));
+            const prevKey = [...prevIds].sort().join(',');
+            let chosen = [];
+            for (let attempt = 0; attempt < 5; attempt++) {
+                chosen = shuffleYtFlowArray(items).slice(0, safeCount).map(it => it.id);
+                if ([...chosen].sort().join(',') !== prevKey) break;
+            }
+            return chosen;
+        };
+
+        const runScopeShuffle = (scope) => {
+            if (scope === 'moods') {
+                state.selectedMoods = pickRandomDistinctIds(YT_FLOW_MOODS, state.complexityMoods, state.selectedMoods);
+            } else if (scope === 'genres') {
+                state.selectedGenres = pickRandomDistinctIds(YT_FLOW_GENRES, state.complexityGenres, state.selectedGenres);
+            } else {
+                state.selectedMoods = pickRandomDistinctIds(YT_FLOW_MOODS, state.complexityAll, state.selectedMoods);
+                state.selectedGenres = pickRandomDistinctIds(YT_FLOW_GENRES, state.complexityAll, state.selectedGenres);
+            }
+            state.selectionDirty = false;
+            syncSelectionBadgesAndCheckboxes();
+            updateStatusDot();
+            scheduleSave(150);
+
+            const moodNames = state.selectedMoods.map(id => (YT_FLOW_MOODS.find(m => m.id === id) || {}).label).filter(Boolean);
+            const genreNames = state.selectedGenres.map(id => (YT_FLOW_GENRES.find(g => g.id === id) || {}).label).filter(Boolean);
+            const comboLabel = [...moodNames, ...genreNames].join(' · ');
+            showToast(`🔀 New Flow: ${comboLabel}`, { durationMs: 3200 });
+
+            reloadFlow({ forceFresh: false, autoPlay: true });
+        };
+
+        // --- YouTube postMessage Listener (Play/Pause/Seek/Ended/Loop-Wrap/Error) ---
+        const triggerAutoAdvance = (delayMs = 260, { pauseFirst = false } = {}) => {
+            if (!state.currentTrack || endedHandledForPlayId === currentPlayId) return;
+            endedHandledForPlayId = currentPlayId;
+            clearAutoAdvance();
+            if (pauseFirst) {
+                sendPlayerCommand('pauseVideo', []);
+            }
+            autoAdvanceTimer = setTimeout(() => {
+                autoAdvanceTimer = null;
+                if (state.currentTrack) {
+                    playNextTrack({ isAuto: true });
+                }
+            }, delayMs);
+        };
+
+        const onYouTubeFlowMessage = (event) => {
+            if (!event || !event.source || !iframeEl || !iframeEl.contentWindow) return;
+            if (event.source !== iframeEl.contentWindow) return;
+            if (typeof event.data !== 'string') return;
+            try {
+                const payload = JSON.parse(event.data);
+                if (!payload || typeof payload !== 'object') return;
+
+                if (
+                    payload.event === 'onReady' ||
+                    payload.event === 'initialDelivery' ||
+                    payload.event === 'infoDelivery' ||
+                    payload.event === 'onStateChange'
+                ) {
+                    iframePlayerReady = true;
+                }
+
+                if (payload.event === 'onReady' || payload.event === 'initialDelivery') {
+                    applyVolumeToIframe();
+                }
+
+                const reportedVideoId = (payload.info && payload.info.videoData && typeof payload.info.videoData.video_id === 'string')
+                    ? payload.info.videoData.video_id
+                    : '';
+                if (reportedVideoId) {
+                    loadedIframeVideoId = reportedVideoId;
+                    if (state.currentTrack && reportedVideoId === state.currentTrack.videoId) {
+                        awaitingVideoId = '';
+                    } else if (state.currentTrack && reportedVideoId !== state.currentTrack.videoId) {
+                        // Ignore delayed message from the previous video after loadVideoById
+                        return;
+                    }
+                }
+
+                if (payload.event === 'onError' && state.currentTrack) {
+                    const errCode = payload.info;
+                    awaitingVideoId = '';
+                    if (errCode === 5) {
+                        // HTML5 player error: reload a fresh iframe for the next track
+                        iframePlayerReady = false;
+                    }
+                    sessionUnplayableIds.add(state.currentTrack.videoId);
+                    consecutiveEmbedErrors += 1;
+                    if (consecutiveEmbedErrors <= 6) {
+                        showToast(`Video not embeddable (Code ${errCode}) – skipping…`, { durationMs: 2600 });
+                        clearAutoAdvance();
+                        autoAdvanceTimer = setTimeout(() => {
+                            autoAdvanceTimer = null;
+                            playNextTrack({ isAuto: true });
+                        }, 450);
+                    } else {
+                        state.isPlaying = false;
+                        state.isPaused = true;
+                        updateTransportUI();
+                        showToast('Several videos cannot be embedded – click 🔀 for another mix.', { durationMs: 4500 });
+                    }
+                    return;
+                }
+
+                let detectedState = null;
+                let isInitial = false;
+                let reportedTime = null;
+                let reportedDuration = null;
+                const isInfoEvent = (payload.event === 'infoDelivery' || payload.event === 'initialDelivery') && payload.info;
+                if (isInfoEvent) {
+                    isInitial = payload.event === 'initialDelivery';
+                    if (typeof payload.info.playerState === 'number') {
+                        detectedState = payload.info.playerState;
+                    }
+                    const info = payload.info;
+                    if (typeof info.duration === 'number' && info.duration > 0) {
+                        reportedDuration = info.duration;
+                    } else if (info.progressState && typeof info.progressState.duration === 'number' && info.progressState.duration > 0) {
+                        reportedDuration = info.progressState.duration;
+                    }
+                    if (typeof info.currentTime === 'number' && info.currentTime >= 0) {
+                        reportedTime = info.currentTime;
+                    } else if (info.progressState && typeof info.progressState.current === 'number' && info.progressState.current >= 0) {
+                        reportedTime = info.progressState.current;
+                    }
+                } else if (payload.event === 'onStateChange' && typeof payload.info === 'number') {
+                    detectedState = payload.info;
+                }
+
+                // Guard against delayed events from the previous track right after loadVideoById (when YouTube omits videoData)
+                if (awaitingVideoId && state.currentTrack && awaitingVideoId === state.currentTrack.videoId) {
+                    const sinceSwitchMs = Date.now() - lastLoadCommandAt;
+                    const isNewVideoSignal = (
+                        detectedState === -1 ||
+                        detectedState === 3 ||
+                        detectedState === 5 ||
+                        (reportedTime !== null && reportedTime <= (lastLoadStartSec + 3))
+                    );
+                    if (isNewVideoSignal || sinceSwitchMs > 1800) {
+                        awaitingVideoId = '';
+                    } else {
+                        return;
+                    }
+                }
+
+                if (isInfoEvent) {
+                    let changed = false;
+                    if (reportedDuration !== null) {
+                        durationSec = reportedDuration;
+                        changed = true;
+                    }
+                    if (!isSeeking && reportedTime !== null) {
+                        const nowMs = Date.now();
+                        if (!isInitial && state.currentTrack) {
+                            if (detectedState === 1 || (prevReportedTimeSec >= 0 && reportedTime > prevReportedTimeSec + 0.1 && state.isPlaying && !state.isPaused)) {
+                                hasCurrentVideoPlayed = true;
+                            }
+                            // Shorts auto-loop detection: YouTube Shorts wrap back to 00:00 in embeds instead of firing ENDED (0)
+                            const manualSeekMatchesReported = (nowMs - lastManualSeekAt) < 2600 &&
+                                lastManualSeekTargetSec >= 0 &&
+                                Math.abs(reportedTime - lastManualSeekTargetSec) <= 5;
+                            if (
+                                hasCurrentVideoPlayed &&
+                                endedHandledForPlayId !== currentPlayId &&
+                                !manualSeekMatchesReported &&
+                                durationSec >= 5 &&
+                                prevReportedTimeSec >= 0 &&
+                                reportedTime < (prevReportedTimeSec - 3)
+                            ) {
+                                const endTolerance = Math.min(4, Math.max(2.5, durationSec * 0.04));
+                                const elapsedSec = lastTimeUpdateAt > 0 ? Math.max(0, (nowMs - lastTimeUpdateAt) / 1000) : 0;
+                                const wasDirectlyNearEnd =
+                                    prevReportedTimeSec >= (durationSec - endTolerance) &&
+                                    reportedTime <= Math.min(4, durationSec * 0.18);
+                                const crossedEndWhileThrottled =
+                                    state.isPlaying &&
+                                    !state.isPaused &&
+                                    elapsedSec >= 1.5 &&
+                                    (prevReportedTimeSec + elapsedSec) >= (durationSec - endTolerance) &&
+                                    reportedTime <= Math.min(15, elapsedSec + 2.5);
+
+                                if (wasDirectlyNearEnd || crossedEndWhileThrottled) {
+                                    triggerAutoAdvance(80, { pauseFirst: true });
+                                    return;
+                                }
+                            }
+                            prevReportedTimeSec = reportedTime;
+                            lastTimeUpdateAt = nowMs;
+
+                            // Fallback if a video stalls right at the end without firing ENDED (0)
+                            if (
+                                hasCurrentVideoPlayed &&
+                                state.isPlaying &&
+                                !state.isPaused &&
+                                detectedState !== 2 &&
+                                durationSec >= 5 &&
+                                reportedTime >= (durationSec - 0.6) &&
+                                endedHandledForPlayId !== currentPlayId
+                            ) {
+                                if (!endStallTimer) {
+                                    const expectedPlayId = currentPlayId;
+                                    endStallTimer = setTimeout(() => {
+                                        endStallTimer = null;
+                                        if (
+                                            currentPlayId === expectedPlayId &&
+                                            state.currentTrack &&
+                                            state.isPlaying &&
+                                            !state.isPaused &&
+                                            endedHandledForPlayId !== currentPlayId
+                                        ) {
+                                            triggerAutoAdvance(80, { pauseFirst: true });
+                                        }
+                                    }, 2400);
+                                }
+                            } else if (reportedTime < (durationSec - 1.5)) {
+                                clearEndStallTimer();
+                            }
+                        }
+                        currentTimeSec = reportedTime;
+                        changed = true;
+                    }
+                    if (changed) updateSeekUI();
+                }
+
+                if (detectedState === 1) {
+                    hasCurrentVideoPlayed = true;
+                    consecutiveEmbedErrors = 0;
+                    state.isPlaying = true;
+                    state.isPaused = false;
+                    updateTransportUI();
+                } else if (detectedState === 2) {
+                    clearEndStallTimer();
+                    state.isPaused = true;
+                    updateTransportUI();
+                } else if (
+                    detectedState === 5 &&
+                    state.currentTrack &&
+                    state.isPlaying &&
+                    !state.isPaused &&
+                    playNudgeSentForPlayId !== currentPlayId
+                ) {
+                    // If YouTube parks the next track in CUED state (5) after loadVideoById, nudge playVideo once
+                    playNudgeSentForPlayId = currentPlayId;
+                    sendPlayerCommand('playVideo', []);
+                } else if (
+                    detectedState === 0 &&
+                    !isInitial &&
+                    hasCurrentVideoPlayed &&
+                    endedHandledForPlayId !== currentPlayId
+                ) {
+                    triggerAutoAdvance(160);
+                }
+            } catch (e) {}
+        };
+        window.addEventListener('message', onYouTubeFlowMessage);
+
+        // --- Render Moods & Occasions (15) and Genres (26) checklists ---
+        const buildChecklist = (container, items, selectedArrayKey) => {
+            if (!container) return;
+            container.innerHTML = '';
+            items.forEach(item => {
+                const row = document.createElement('label');
+                row.className = 'yt-flow-item-row';
+                row.dataset.id = item.id;
+                row.style.setProperty('--yt-flow-accent', item.accent);
+                row.innerHTML = `
+                    <span class="yt-flow-item-label">${escapeYtFlowHtml(item.label)}</span>
+                    <input type="checkbox" class="yt-flow-item-checkbox">
+                `;
+                const cb = row.querySelector('.yt-flow-item-checkbox');
+                cb.addEventListener('change', () => {
+                    const arr = state[selectedArrayKey];
+                    const idx = arr.indexOf(item.id);
+                    if (cb.checked && idx === -1) {
+                        arr.push(item.id);
+                    } else if (!cb.checked && idx !== -1) {
+                        arr.splice(idx, 1);
+                    }
+                    state.selectionDirty = true;
+                    syncSelectionBadgesAndCheckboxes();
+                    updateStatusDot();
+                    scheduleSave(200);
+                });
+                container.appendChild(row);
+            });
+        };
+
+        buildChecklist(moodsListEl, YT_FLOW_MOODS, 'selectedMoods');
+        buildChecklist(genresListEl, YT_FLOW_GENRES, 'selectedGenres');
+
+        // --- Header 3-way Toggle: 🔒 Privacy -> ▶ YT Account -> 📱 YT App ---
+        const switchEmbedMode = (nextMode) => {
+            const normalized = (nextMode === 'konto' || nextMode === 'yt-app') ? nextMode : 'privat';
+            if (state.embedMode === normalized) return;
+            const prevMode = state.embedMode;
+            state.embedMode = normalized;
+            state.useStandardEmbed = normalized === 'konto';
+            syncEmbedModeUI();
+            scheduleSave(150);
+
+            if (normalized === 'yt-app') {
+                clearAutoAdvance();
+                clearIframeSyncTimers();
+                iframePlayerReady = false;
+                activeIframeHost = '';
+                awaitingVideoId = '';
+                loadedIframeVideoId = '';
+                state.isPlaying = false;
+                state.isPaused = false;
+                if (iframeEl) {
+                    iframeEl.onload = null;
+                    iframeEl.src = 'about:blank';
+                }
+                updateTransportUI();
+                updatePlaceholderUI();
+                const appTracks = getFlowAppQueueTracks(50);
+                if (appTracks.length > 0) {
+                    showToast(`Mode: 📱 YT App (${appTracks.length} ${appTracks.length === 1 ? 'track' : 'tracks'} ready)`, {
+                        durationMs: 5500,
+                        actionLabel: 'Open YT App',
+                        onAction: () => openCurrentFlowInYouTubeApp()
+                    });
+                } else {
+                    showToast('Mode: 📱 YT App – load a flow & listen directly in the YouTube app', { durationMs: 3600 });
+                }
+                return;
+            }
+
+            showToast(
+                normalized === 'konto'
+                    ? 'Mode: ▶ YT Account / Premium (youtube.com)'
+                    : 'Mode: 🔒 Privacy-enhanced (youtube-nocookie.com)',
+                { durationMs: 2800 }
+            );
+            if (state.currentTrack) {
+                const resumeSec = prevMode === 'yt-app' ? 0 : Math.floor(currentTimeSec || 0);
+                loadTrackIntoPlayer(state.currentTrack, { startSeconds: resumeSec, fromHistory: true, forceIframeReload: true });
+            } else {
+                updatePlaceholderUI();
+            }
+        };
+
+        if (embedModeBtn) {
+            embedModeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const order = ['privat', 'konto', 'yt-app'];
+                const nextIdx = (order.indexOf(state.embedMode) + 1) % order.length;
+                switchEmbedMode(order[nextIdx]);
+            });
+        }
+
+        // --- Placeholder CTA ---
+        if (placeholderCtaEl) {
+            placeholderCtaEl.addEventListener('click', () => {
+                const apiKey = getYouTubeDataApiKey();
+                const lib = getYtFlowLibrary();
+                if (!apiKey && !(state.discoveryRatio === 0 && lib.favorites.length > 0)) {
+                    openMainMenuForYouTubeApiKey();
+                    return;
+                }
+                if (state.embedMode === 'yt-app' && !state.selectionDirty && getFlowAppQueueTracks(50).length > 0) {
+                    openCurrentFlowInYouTubeApp();
+                    return;
+                }
+                if (state.selectedMoods.length + state.selectedGenres.length > 0 || state.discoveryRatio === 0) {
+                    reloadFlow({ forceFresh: false, autoPlay: true });
+                } else {
+                    runScopeShuffle('all');
+                }
+            });
+        }
+
+        // --- Favorite & Block Buttons ---
+        if (favBtn) {
+            favBtn.addEventListener('click', () => {
+                if (!state.currentTrack) return;
+                const lib = getYtFlowLibrary();
+                const existsIdx = lib.favorites.findIndex(f => f.videoId === state.currentTrack.videoId);
+                if (existsIdx !== -1) {
+                    lib.favorites.splice(existsIdx, 1);
+                    saveYtFlowLibrary(lib);
+                    showToast('Removed from ❤️ Favorites.', { durationMs: 2200 });
+                } else {
+                    lib.favorites.unshift({
+                        videoId: state.currentTrack.videoId,
+                        title: state.currentTrack.title,
+                        channelTitle: state.currentTrack.channelTitle || '',
+                        channelId: state.currentTrack.channelId || '',
+                        addedAt: Date.now()
+                    });
+                    saveYtFlowLibrary(lib);
+                    showToast('Saved to ❤️ Favorites!', { durationMs: 2200 });
+                }
+            });
+        }
+
+        if (dislikeBtn) {
+            dislikeBtn.addEventListener('click', () => {
+                if (!state.currentTrack) return;
+                const blockedTrack = { ...state.currentTrack };
+                const lib = getYtFlowLibrary();
+                if (!lib.blockedVideos.some(v => v.videoId === blockedTrack.videoId)) {
+                    lib.blockedVideos.unshift({
+                        videoId: blockedTrack.videoId,
+                        title: blockedTrack.title,
+                        channelTitle: blockedTrack.channelTitle || ''
+                    });
+                }
+                lib.favorites = lib.favorites.filter(f => f.videoId !== blockedTrack.videoId);
+                saveYtFlowLibrary(lib);
+
+                state.queue = state.queue.filter(q => q.videoId !== blockedTrack.videoId);
+
+                const hasChannel = Boolean(blockedTrack.channelId);
+                showToast('🚫 Track blocked locally in Flow & skipped.', {
+                    durationMs: 6000,
+                    actionLabel: hasChannel ? 'Block channel too?' : '',
+                    onAction: hasChannel ? () => {
+                        const freshLib = getYtFlowLibrary();
+                        if (!freshLib.blockedChannels.some(c => c.channelId === blockedTrack.channelId)) {
+                            freshLib.blockedChannels.unshift({
+                                channelId: blockedTrack.channelId,
+                                channelTitle: blockedTrack.channelTitle || blockedTrack.channelId
+                            });
+                            saveYtFlowLibrary(freshLib);
+                        }
+                        state.queue = state.queue.filter(q => q.channelId !== blockedTrack.channelId);
+                        showToast(`🚫 Channel “${blockedTrack.channelTitle || 'Unknown'}” blocked.`, { durationMs: 3200 });
+                    } : null
+                });
+
+                playNextTrack();
+            });
+        }
+
+        // --- Protect Range Sliders from Widget Drag-and-Drop ---
+        let sliderDragLockCount = 0;
+        const restoreWidgetDragOnPointerEnd = () => {
+            if (sliderDragLockCount > 0) {
+                sliderDragLockCount = 0;
+                widget.draggable = true;
+            }
+        };
+        window.addEventListener('pointerup', restoreWidgetDragOnPointerEnd);
+        window.addEventListener('mouseup', restoreWidgetDragOnPointerEnd);
+        window.addEventListener('pointercancel', restoreWidgetDragOnPointerEnd);
+
+        const protectRangeSliderFromWidgetDrag = (sliderEl) => {
+            if (!sliderEl) return;
+            const lockDrag = (e) => {
+                e.stopPropagation();
+                sliderDragLockCount += 1;
+                widget.draggable = false;
+            };
+            sliderEl.addEventListener('pointerdown', lockDrag);
+            sliderEl.addEventListener('mousedown', lockDrag);
+            sliderEl.addEventListener('touchstart', lockDrag, { passive: true });
+            sliderEl.addEventListener('dragstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        };
+        protectRangeSliderFromWidgetDrag(seekSlider);
+        protectRangeSliderFromWidgetDrag(discoverySlider);
+
+        // --- Seekbar ---
+        if (seekSlider) {
+            seekSlider.addEventListener('input', () => {
+                isSeeking = true;
+                clearEndStallTimer();
+                if (durationSec > 0) {
+                    currentTimeSec = (parseFloat(seekSlider.value) / 1000) * durationSec;
+                    if (timeCurrentEl) timeCurrentEl.textContent = formatTime(currentTimeSec);
+                }
+            });
+            seekSlider.addEventListener('change', () => {
+                if (durationSec > 0 && state.currentTrack) {
+                    const targetSec = (parseFloat(seekSlider.value) / 1000) * durationSec;
+                    currentTimeSec = targetSec;
+                    prevReportedTimeSec = targetSec;
+                    lastTimeUpdateAt = Date.now();
+                    lastManualSeekAt = Date.now();
+                    lastManualSeekTargetSec = targetSec;
+                    sendPlayerCommand('seekTo', [targetSec, true]);
+                }
+                isSeeking = false;
+            });
+        }
+
+        // --- Transport Buttons (■, ⏸, ⏮, ▶, ⏭) ---
+        if (stopBtn) stopBtn.addEventListener('click', stopPlayback);
+        if (pauseBtn) {
+            pauseBtn.addEventListener('click', () => {
+                if (!state.currentTrack) return;
+                clearEndStallTimer();
+                sendPlayerCommand('pauseVideo', []);
+                state.isPaused = true;
+                updateTransportUI();
+            });
+        }
+        if (prevBtn) prevBtn.addEventListener('click', playPrevTrack);
+        if (playBtn) {
+            playBtn.addEventListener('click', () => {
+                if (state.selectionDirty) {
+                    reloadFlow({ forceFresh: false, autoPlay: true });
+                    return;
+                }
+                if (state.embedMode === 'yt-app') {
+                    if (getFlowAppQueueTracks(50).length > 0) {
+                        openCurrentFlowInYouTubeApp();
+                    } else if (state.selectedMoods.length + state.selectedGenres.length > 0 || state.discoveryRatio === 0) {
+                        reloadFlow({ forceFresh: false, autoPlay: true });
+                    } else {
+                        runScopeShuffle('all');
+                    }
+                    return;
+                }
+                if (state.currentTrack) {
+                    sendPlayerCommand('playVideo', []);
+                    state.isPaused = false;
+                    state.isPlaying = true;
+                    updateTransportUI();
+                } else if (state.selectedMoods.length + state.selectedGenres.length > 0 || state.discoveryRatio === 0) {
+                    reloadFlow({ forceFresh: false, autoPlay: true });
+                } else {
+                    runScopeShuffle('all');
+                }
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (state.selectionDirty) {
+                    reloadFlow({ forceFresh: false, autoPlay: true });
+                } else {
+                    playNextTrack();
+                }
+            });
+        }
+
+        // --- Volume Control (− / 🔊 / + & Mouse Wheel) ---
+        if (volumeWrap) {
+            const btnDown = volumeWrap.querySelector('.yt-flow-vol-down');
+            const btnUp = volumeWrap.querySelector('.yt-flow-vol-up');
+            const speakerBox = volumeWrap.querySelector('.yt-flow-vol-speaker-box');
+            if (btnDown) {
+                btnDown.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const base = state.muted ? 0 : state.volume;
+                    setVolumePercent(base - 5, true);
+                });
+            }
+            if (btnUp) {
+                btnUp.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const base = state.muted ? 0 : state.volume;
+                    setVolumePercent(base + 5, true);
+                });
+            }
+            if (speakerBox) {
+                speakerBox.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleMute();
+                });
+                speakerBox.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleMute();
+                    }
+                });
+            }
+            volumeWrap.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const step = e.deltaY < 0 ? 5 : -5;
+                const base = state.muted ? 0 : state.volume;
+                setVolumePercent(base + step, true);
+            }, { passive: false });
+        }
+
+        // --- Status LED as active trigger (Green -> fresh reload, Amber -> apply selection, Red -> loading/open API key) ---
+        if (statusDotBtn) {
+            statusDotBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (state.isLoading) return;
+                const apiKey = getYouTubeDataApiKey();
+                const lib = getYtFlowLibrary();
+                if (!apiKey && !(state.discoveryRatio === 0 && lib.favorites.length > 0)) {
+                    openMainMenuForYouTubeApiKey();
+                    return;
+                }
+                const wasPending = state.selectionDirty;
+                reloadFlow({ forceFresh: !wasPending, autoPlay: true });
+            });
+        }
+
+        // --- Expand / Collapse the 3 sections (Flow Options open by default, Moods & Genres collapsed) ---
+        sections.forEach(sec => {
+            const toggleBtn = sec.querySelector('.yt-flow-section-toggle');
+            if (!toggleBtn) return;
+            toggleBtn.addEventListener('click', () => {
+                const isOpen = sec.classList.toggle('is-open');
+                toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+        });
+
+        // --- Complexity buttons [1..5] before all 3 shuffle buttons ---
+        complexityBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const scope = btn.dataset.scope;
+                if (scope === 'moods') {
+                    state.complexityMoods = (state.complexityMoods % 5) + 1;
+                } else if (scope === 'genres') {
+                    state.complexityGenres = (state.complexityGenres % 5) + 1;
+                } else {
+                    state.complexityAll = (state.complexityAll % 5) + 1;
+                }
+                syncComplexityButtonsUI();
+                scheduleSave(200);
+            });
+        });
+
+        // --- All 3 Shuffle buttons (🔀) ---
+        shuffleBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                runScopeShuffle(btn.dataset.scope);
+            });
+        });
+
+        // --- Discovery Mix Slider (− / Slider / + & Mouse Wheel) & quick actions in Flow Options ---
+        const setDiscoveryRatio = (newVal, { persist = true } = {}) => {
+            const snapped = Math.max(0, Math.min(100, Math.round(newVal / 5) * 5));
+            if (snapped === state.discoveryRatio) {
+                syncDiscoveryUI();
+                return;
+            }
+            state.discoveryRatio = snapped;
+            state.selectionDirty = true;
+            syncDiscoveryUI();
+            updateStatusDot();
+            updatePlaceholderUI();
+            if (persist) {
+                scheduleSave(200);
+            }
+        };
+
+        if (discoverySlider) {
+            discoverySlider.addEventListener('input', () => {
+                setDiscoveryRatio(parseInt(discoverySlider.value, 10) || 0, { persist: false });
+            });
+            discoverySlider.addEventListener('change', () => {
+                scheduleSave(200);
+            });
+        }
+        if (discoveryDownBtn) {
+            discoveryDownBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setDiscoveryRatio(state.discoveryRatio - 5, { persist: true });
+            });
+        }
+        if (discoveryUpBtn) {
+            discoveryUpBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setDiscoveryRatio(state.discoveryRatio + 5, { persist: true });
+            });
+        }
+        if (discoveryControlsWrap) {
+            discoveryControlsWrap.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const step = e.deltaY < 0 ? 5 : -5;
+                setDiscoveryRatio(state.discoveryRatio + step, { persist: true });
+            }, { passive: false });
+        }
+        if (applyNowBtn) {
+            applyNowBtn.addEventListener('click', () => {
+                reloadFlow({ forceFresh: false, autoPlay: true });
+            });
+        }
+        if (openListsBtn) {
+            openListsBtn.addEventListener('click', () => {
+                openYtFlowLibraryModal(widget, 'favorites');
+            });
+        }
+
+        // --- Track Length Filter (≤10m -> ≤6m -> All -> ≤10m) ---
+        const cycleDurationMode = () => {
+            const order = ['10m', '6m', 'all'];
+            const nextIdx = (order.indexOf(state.maxDurationMode) + 1) % order.length;
+            state.maxDurationMode = order[nextIdx];
+            syncDurationFilterUI();
+            // Immediately filter existing queue according to new duration limit
+            state.queue = state.queue.filter(t => matchesDurationFilter(t));
+            state.pendingBuckets = buildQueryBuckets();
+            state.bucketCursor = 0;
+            state.selectionDirty = true;
+            syncTrackActionUI();
+            updateStatusDot();
+            updatePlaceholderUI();
+            scheduleSave(200);
+
+            const modeMsg = state.maxDurationMode === '6m'
+                ? '⏱ Short songs only (1–6 min) – long mixes blocked.'
+                : (state.maxDurationMode === '10m'
+                    ? '⏱ Single tracks only (1–10 min) – long mixes blocked.'
+                    : '⏱ All video lengths allowed (incl. long mixes).');
+            showToast(modeMsg, { durationMs: 3200 });
+        };
+
+        if (durationBtn) {
+            durationBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                cycleDurationMode();
+            });
+        }
+        if (durationDetailBtn) {
+            durationDetailBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                cycleDurationMode();
+            });
+        }
+
+        // --- AI Music Filter (Allowed ↔ Blocked) ---
+        const toggleAiMusicFilter = () => {
+            state.blockAiMusic = !state.blockAiMusic;
+            syncAiFilterUI();
+            if (state.blockAiMusic) {
+                state.queue = state.queue.filter(t => matchesAiFilter(t));
+            }
+            state.pendingBuckets = buildQueryBuckets();
+            state.bucketCursor = 0;
+            state.selectionDirty = true;
+            syncTrackActionUI();
+            updateStatusDot();
+            updatePlaceholderUI();
+            scheduleSave(200);
+            showToast(
+                state.blockAiMusic
+                    ? '🚫 AI Music filter ACTIVE – recognizable AI tracks are filtered out.'
+                    : '🤖 AI Music allowed again.',
+                { durationMs: 3400 }
+            );
+        };
+
+        if (aiFilterBtn) {
+            aiFilterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleAiMusicFilter();
+            });
+        }
+        if (aiDetailBtn) {
+            aiDetailBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleAiMusicFilter();
+            });
+        }
+
+        // --- Cleanup when widget is removed ---
+        state.cleanup = () => {
+            clearAutoAdvance();
+            clearIframeSyncTimers();
+            clearTimeout(toastTimer);
+            clearTimeout(volumeTooltipTimer);
+            clearTimeout(volumeSaveTimer);
+            clearTimeout(stateSaveTimer);
+            window.removeEventListener('message', onYouTubeFlowMessage);
+            window.removeEventListener('pointerup', restoreWidgetDragOnPointerEnd);
+            window.removeEventListener('mouseup', restoreWidgetDragOnPointerEnd);
+            window.removeEventListener('pointercancel', restoreWidgetDragOnPointerEnd);
+            iframePlayerReady = false;
+            activeIframeHost = '';
+            awaitingVideoId = '';
+            loadedIframeVideoId = '';
+            if (iframeEl) {
+                iframeEl.onload = null;
+                iframeEl.src = 'about:blank';
+            }
+        };
+
+        // Initial UI sync
+        syncEmbedModeUI();
+        syncComplexityButtonsUI();
+        syncDiscoveryUI();
+        syncDurationFilterUI();
+        syncAiFilterUI();
+        syncSelectionBadgesAndCheckboxes();
+        updateVolumeUI(false);
+        updateSeekUI();
+        updateTransportUI();
+        syncTrackActionUI();
+        updateStatusDot();
+        updatePlaceholderUI();
     }
 
     // --- NEU: RADIO-WIDGET FUNKTIONALITÄT (BASIEREND AUF PROCREATE-SKIZZE) ---
@@ -17531,6 +20659,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // NEU: Auch alle Submenüs darin explizit schließen, wenn das Hauptmenü geschlossen wird
             menu.querySelectorAll('.submenu.show').forEach(submenu => {
                 submenu.classList.remove('show');
+                submenu.style.left = '';
+                submenu.style.right = '';
+                submenu.style.top = '';
+                submenu.style.maxHeight = '';
             });
             // NEU: Setzt die dynamisch hinzugefügten Positionsstile zurück.
             menu.style.left = '';
@@ -17552,18 +20684,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // NEU: Stellt sicher, dass ein geöffnetes Menü weder links aus dem Bildschirm noch unten unter das RSS-Laufband ragt.
     function adjustMenuPosition(menuElement) {
-        const rect = menuElement.getBoundingClientRect();
+        const edgePad = 8;
+        let rect = menuElement.getBoundingClientRect();
 
-        // Prüft, ob das Menü links aus dem Bildschirm ragt
-        if (rect.left < 0) {
+        // Check if the menu overflows the left edge of the viewport
+        if (rect.left < edgePad) {
             menuElement.style.left = '0';
             menuElement.style.right = 'auto';
+            rect = menuElement.getBoundingClientRect();
+            if (rect.left < edgePad) {
+                const currentLeft = parseFloat(getComputedStyle(menuElement).left) || 0;
+                menuElement.style.left = `${Math.round(currentLeft + (edgePad - rect.left))}px`;
+                rect = menuElement.getBoundingClientRect();
+            }
+        }
+        // Check if the menu overflows the right edge of the viewport
+        if (rect.right > window.innerWidth - edgePad) {
+            const currentLeft = parseFloat(getComputedStyle(menuElement).left) || 0;
+            menuElement.style.left = `${Math.round(currentLeft - (rect.right - (window.innerWidth - edgePad)))}px`;
+            menuElement.style.right = 'auto';
+            rect = menuElement.getBoundingClientRect();
         }
 
-        // Prüft, ob das Menü unten in das RSS-Feed-Laufband (ca. 40px hoch) hineinragt
+        // Check if the menu extends into the RSS feed ticker at the bottom (~40px tall)
         const tickerEl = document.getElementById('rss-ticker-container');
-        const tickerHeight = (tickerEl && tickerEl.offsetHeight) ? tickerEl.offsetHeight : 42;
-        const maxBottom = window.innerHeight - tickerHeight - 8;
+        const tickerHeight = (tickerEl && tickerEl.offsetHeight && !document.body.classList.contains('rss-ticker-hidden')) ? tickerEl.offsetHeight : 0;
+        const maxBottom = window.innerHeight - tickerHeight - edgePad;
         if (rect.bottom > maxBottom) {
             const overflowY = Math.ceil(rect.bottom - maxBottom);
             menuElement.style.top = `calc(100% - ${overflowY}px)`;
@@ -17649,6 +20795,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (widgetType === 'youtube-channel-id') {
             if (widget.ytCidState && typeof widget.ytCidState.getSerializableState === 'function') {
                 widgetData.ytCidData = widget.ytCidState.getSerializableState();
+            }
+        } else if (widgetType === 'yt-vmusic-flow') {
+            if (widget.ytFlowState && typeof widget.ytFlowState.getSerializableState === 'function') {
+                widgetData.ytFlowData = widget.ytFlowState.getSerializableState();
             }
         } else if (widgetType === 'radio') {
             if (widget.radioState) {
@@ -17873,6 +21023,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const weatherInput = document.getElementById('weather-api-key-input');
             if (weatherInput) weatherInput.value = savedWeatherApiKey;
         }
+        const savedYouTubeApiKey = localStorage.getItem('clavisYouTubeApiKey');
+        if (savedYouTubeApiKey) {
+            const ytInput = document.getElementById('youtube-api-key-input');
+            if (ytInput) ytInput.value = savedYouTubeApiKey;
+        }
 
         // 4. Tabs & Widgets laden
         let savedData = null;
@@ -17922,6 +21077,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 feeds: widgetData.feeds, // für RSS-Widget
                                 ytRssData: widgetData.ytRssData, // YouTube RSS Feed Widget
                                 ytCidData: widgetData.ytCidData, // YouTube Channel-ID Finder Widget
+                                ytFlowData: widgetData.ytFlowData, // YT-VMusic Flow Widget
                                 radioData: widgetData.radioData, // für Radio-Widget
                                 audioPlayerData: widgetData.audioPlayerData, // für Audioplayer-Widget
                                 diceData: widgetData.diceData, // für Frag den Würfel-Widget
@@ -18147,6 +21303,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 400);
             });
         }
+
+        // Save YouTube Data API v3 key for YT-VMusic Flow immediately & notify active widgets
+        const youtubeApiKeyInput = document.getElementById('youtube-api-key-input');
+        if (youtubeApiKeyInput) {
+            youtubeApiKeyInput.addEventListener('input', () => {
+                const val = youtubeApiKeyInput.value.trim();
+                try {
+                    if (val) localStorage.setItem('clavisYouTubeApiKey', val);
+                    else localStorage.removeItem('clavisYouTubeApiKey');
+                } catch (e) {}
+                updateLocalStorageUsage();
+                if (typeof window.refreshAllYtFlowApiStatus === 'function') {
+                    window.refreshAllYtFlowApiStatus();
+                }
+            });
+        }
     }
 
     function toggleMainMenu() {
@@ -18195,8 +21367,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const backgroundData = localStorage.getItem('clavisBackgroundData');
         const aiApiKey = localStorage.getItem('clavisAiApiKey');
         const weatherApiKey = localStorage.getItem('clavisWeatherApiKey');
+        const youtubeApiKey = localStorage.getItem('clavisYouTubeApiKey');
         const ytRssReadIds = localStorage.getItem('clavisYtRssReadIds');
         const ytRssHiddenIds = localStorage.getItem('clavisYtRssHiddenIds');
+        const ytFlowLibraryRaw = localStorage.getItem('clavisYtFlowLibrary');
 
         if (!explorerData) {
             alert('There is no main data available to export.');
@@ -18212,8 +21386,10 @@ document.addEventListener('DOMContentLoaded', () => {
             searchData: searchDataRaw ? JSON.parse(searchDataRaw) : null,
             aiApiKey: aiApiKey || null,
             weatherApiKey: weatherApiKey || null,
+            youtubeApiKey: youtubeApiKey || null,
             ytRssReadIds: ytRssReadIds ? JSON.parse(ytRssReadIds) : [],
-            ytRssHiddenIds: ytRssHiddenIds ? JSON.parse(ytRssHiddenIds) : []
+            ytRssHiddenIds: ytRssHiddenIds ? JSON.parse(ytRssHiddenIds) : [],
+            ytFlowLibrary: ytFlowLibraryRaw ? JSON.parse(ytFlowLibraryRaw) : null
         };
 
         const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
@@ -18248,8 +21424,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (importedData.searchData) localStorage.setItem('clavisSearchData', JSON.stringify(importedData.searchData));
                     if (importedData.aiApiKey) localStorage.setItem('clavisAiApiKey', importedData.aiApiKey);
                     if (importedData.weatherApiKey) localStorage.setItem('clavisWeatherApiKey', importedData.weatherApiKey);
+                    if (importedData.youtubeApiKey) localStorage.setItem('clavisYouTubeApiKey', importedData.youtubeApiKey);
                     if (Array.isArray(importedData.ytRssReadIds)) localStorage.setItem('clavisYtRssReadIds', JSON.stringify(importedData.ytRssReadIds));
                     if (Array.isArray(importedData.ytRssHiddenIds)) localStorage.setItem('clavisYtRssHiddenIds', JSON.stringify(importedData.ytRssHiddenIds));
+                    if (importedData.ytFlowLibrary && typeof importedData.ytFlowLibrary === 'object') {
+                        localStorage.setItem('clavisYtFlowLibrary', JSON.stringify(importedData.ytFlowLibrary));
+                    }
                     alert('Full backup imported successfully! The page will now reload.');
                     location.reload();
                 } else if (importedData && importedData.tabs) {
